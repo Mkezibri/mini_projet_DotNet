@@ -59,9 +59,11 @@
                              Margin="10,5"
                              Click="Chambres_Click"/>
 
-                    <Button Content="Gestion des clients"
+                    <Button x:Name="BtnClients"
+                            Content="Gestion des clients"
                             Height="45"
-                            Margin="10,5"/>
+                            Margin="10,5"
+                            Click="Clients_Click"/>
 
                      <Button Content="Réservations"
                             Height="45"
