@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Windows;
+using System.Windows.Threading;
 using HotelReservation.Core.Models;
 using HotelReservation.Core.Enums;
 using HotelReservation.Data.Logs;
+using HotelReservation.Data.Services;
 using HotelReservation.BackOffice.Controllers;
 
 namespace HotelReservation.BackOffice.Views
@@ -10,6 +12,8 @@ namespace HotelReservation.BackOffice.Views
     public partial class DashboardWindow : Window
     {
         private readonly Utilisateur utilisateurConnecte;
+        private readonly DashboardService dashboardService = new();
+        private readonly DispatcherTimer actualisationTimer;
 
         public DashboardWindow(Utilisateur utilisateur)
         {
@@ -31,6 +35,34 @@ namespace HotelReservation.BackOffice.Views
                 $"Rôle : {utilisateur.Role}";
 
             ConfigurerPermissions();
+
+            actualisationTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromMinutes(1)
+            };
+            actualisationTimer.Tick += async (_, _) => await ActualiserStatistiquesAsync();
+            Loaded += async (_, _) => await ActualiserStatistiquesAsync();
+            Closed += (_, _) => actualisationTimer.Stop();
+        }
+
+        private async Task ActualiserStatistiquesAsync()
+        {
+            try
+            {
+                var statistiques = await dashboardService.ChargerAsync();
+                TxtReservations.Text = statistiques.NombreReservations.ToString();
+                TxtArrivees.Text = statistiques.NombreArriveesDuJour.ToString();
+                TxtDeparts.Text = statistiques.NombreDepartsDuJour.ToString();
+                TxtPaiements.Text = statistiques.NombrePaiementsEnAttente.ToString();
+                TxtChambres.Text = $"Chambres disponibles : {statistiques.NombreChambresDisponibles} | occupées : {statistiques.NombreChambresOccupees}";
+                TxtChiffreAffaires.Text = $"Chiffre d'affaires : {statistiques.ChiffreAffaires:0.00} €";
+                TxtReservationsJour.Text = $"Réservations créées aujourd'hui : {statistiques.NombreReservationsDuJour}";
+                actualisationTimer.Start();
+            }
+            catch (Exception ex)
+            {
+                LogService.Error($"Erreur d'actualisation du tableau de bord : {ex.GetType().Name}");
+            }
         }
 
         private void ConfigurerPermissions()
@@ -80,6 +112,32 @@ namespace HotelReservation.BackOffice.Views
             login.Show();
 
             Close();
+        }
+
+        private void Alertes_Click(object sender, RoutedEventArgs e)
+        {
+            new AlertesWindow() { Owner = this }.ShowDialog();
+        }
+
+        private void Notifications_Click(object sender, RoutedEventArgs e)
+        {
+            new NotificationsWindow() { Owner = this }.ShowDialog();
+        }
+
+        private void Reservations_Click(object sender, RoutedEventArgs e)
+        {
+            new ReservationsWindow(utilisateurConnecte) { Owner = this }.ShowDialog();
+        }
+
+        private void Chambres_Click(object sender, RoutedEventArgs e)
+        {
+            if (utilisateurConnecte.Role != Role.Administrateur)
+            {
+                MessageBox.Show("Accès réservé aux administrateurs.");
+                return;
+            }
+
+            new ChambresWindow { Owner = this }.ShowDialog();
         }
     }
 }

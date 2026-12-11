@@ -30,6 +30,21 @@ namespace HotelReservation.Data.Database
                 "ClientTest2026!",
                 "Client",
                 "", "");
+
+            AjouterUtilisateur(
+                "Nadia", "Test",
+                "client2@hotel.test",
+                "ClientTest2026#2",
+                "Client",
+                "", "");
+
+            AjouterUtilisateur(
+                "Admin", "Secondaire",
+                "admin2@hotel.test",
+                "AdminTest2026#2",
+                "Administrateur",
+                "ADM002",
+                "Superviseur");
         }
 
         private static void AjouterUtilisateur(
@@ -54,8 +69,12 @@ namespace HotelReservation.Data.Database
             {
                 string verification = @"
                     SELECT COUNT(*)
-                    FROM Utilisateur
-                    WHERE Email = @Email";
+                    FROM Utilisateur U
+                    LEFT JOIN Employe E
+                        ON E.IdUtilisateur = U.IdUtilisateur
+                    WHERE U.Email = @Email
+                       OR (@Role <> 'Client'
+                           AND E.Matricule = @Matricule)";
 
                 using var cmdVerification =
                     new SqlCommand(
@@ -65,6 +84,12 @@ namespace HotelReservation.Data.Database
 
                 cmdVerification.Parameters.AddWithValue(
                     "@Email", email);
+
+                cmdVerification.Parameters.AddWithValue(
+                    "@Role", role);
+
+                cmdVerification.Parameters.AddWithValue(
+                    "@Matricule", matricule);
 
                 int existe = Convert.ToInt32(
                     cmdVerification.ExecuteScalar());

@@ -56,23 +56,31 @@
                     <Button x:Name="BtnChambres"
                             Content="Gestion des chambres"
                             Height="45"
-                            Margin="10,5"/>
+                             Margin="10,5"
+                             Click="Chambres_Click"/>
 
                     <Button Content="Gestion des clients"
                             Height="45"
                             Margin="10,5"/>
 
-                    <Button Content="Réservations"
+                     <Button Content="Réservations"
                             Height="45"
-                            Margin="10,5"/>
+                             Margin="10,5"
+                             Click="Reservations_Click"/>
 
                     <Button Content="Paiements"
                             Height="45"
                             Margin="10,5"/>
 
-                    <Button Content="Alertes"
+                     <Button Content="Alertes"
                             Height="45"
-                            Margin="10,5"/>
+                             Margin="10,5"
+                             Click="Alertes_Click"/>
+
+                     <Button Content="Notifications"
+                             Height="45"
+                             Margin="10,5"
+                             Click="Notifications_Click"/>
 
                     <Button x:Name="BtnImportExport"
                             Content="Import / Export"
@@ -100,25 +108,19 @@
                        FontSize="16"
                        Foreground="#64748B"/>
 
-            <Border Background="White"
-                    CornerRadius="10"
-                    Padding="25"
-                    Margin="0,30,0,0">
+            <UniformGrid Columns="4" Margin="0,25,0,0">
+                <Border Background="White" Padding="15" Margin="5"><StackPanel><TextBlock Text="Réservations"/><TextBlock x:Name="TxtReservations" FontSize="26" FontWeight="Bold"/></StackPanel></Border>
+                <Border Background="White" Padding="15" Margin="5"><StackPanel><TextBlock Text="Arrivées du jour"/><TextBlock x:Name="TxtArrivees" FontSize="26" FontWeight="Bold"/></StackPanel></Border>
+                <Border Background="White" Padding="15" Margin="5"><StackPanel><TextBlock Text="Départs du jour"/><TextBlock x:Name="TxtDeparts" FontSize="26" FontWeight="Bold"/></StackPanel></Border>
+                <Border Background="White" Padding="15" Margin="5"><StackPanel><TextBlock Text="Paiements en attente"/><TextBlock x:Name="TxtPaiements" FontSize="26" FontWeight="Bold"/></StackPanel></Border>
+            </UniformGrid>
 
-                <StackPanel>
-
-                    <TextBlock Text="Authentification réussie"
-                               Foreground="Green"
-                               FontSize="20"
-                               FontWeight="Bold"/>
-
-                    <TextBlock Text="Bienvenue dans le système de gestion des réservations de l'hôtel."
-                               TextWrapping="Wrap"
-                               FontSize="16"
-                               Margin="0,15,0,0"/>
-
-                </StackPanel>
-
+            <Border Background="White" CornerRadius="10" Padding="20" Margin="0,20,0,0">
+                <UniformGrid Columns="3">
+                    <TextBlock x:Name="TxtChambres" FontSize="16"/>
+                    <TextBlock x:Name="TxtChiffreAffaires" FontSize="16"/>
+                    <TextBlock x:Name="TxtReservationsJour" FontSize="16"/>
+                </UniformGrid>
             </Border>
 
         </StackPanel>

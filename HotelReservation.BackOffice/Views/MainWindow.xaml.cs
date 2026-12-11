@@ -6,6 +6,7 @@ using HotelReservation.Core.Enums;
 using HotelReservation.Data.Services;
 using HotelReservation.Data.Logs;
 using HotelReservation.BackOffice.Controllers;
+using HotelReservation.Core.Models;
 
 namespace HotelReservation.BackOffice.Views
 {
@@ -86,12 +87,10 @@ namespace HotelReservation.BackOffice.Views
                         break;
 
                     case Role.Client:
-
-                        TxtMessage.Foreground = Brushes.Red;
-
-                        TxtMessage.Text =
-                            "Accès réservé aux employés et administrateurs.";
-
+                        Client client = (Client)utilisateur;
+                        ClientDashboardWindow clientDashboard = ClientController.Ouvrir(client);
+                        clientDashboard.Show();
+                        Close();
                         break;
                 }
             }
@@ -111,6 +110,15 @@ namespace HotelReservation.BackOffice.Views
                 BtnConnexion.IsEnabled = true;
                 TxtMotDePasse.Clear();
             }
+        }
+
+        private void Inscription_Click(object sender, RoutedEventArgs e)
+        {
+            InscriptionWindow inscription = new()
+            {
+                Owner = this
+            };
+            inscription.ShowDialog();
         }
     }
 }

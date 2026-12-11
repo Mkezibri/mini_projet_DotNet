@@ -2,4 +2,6 @@
   <Project Path="HotelReservation.BackOffice/HotelReservation.BackOffice.csproj" />
   <Project Path="HotelReservation.Core/HotelReservation.Core.csproj" />
   <Project Path="HotelReservation.Data/HotelReservation.Data.csproj" />
+  <Project Path="Hotel.Tests/Hotel.Tests.csproj" />
+  <Project Path="HotelReservation.FrontOffice/HotelReservation.FrontOffice.csproj" />
 </Solution>
