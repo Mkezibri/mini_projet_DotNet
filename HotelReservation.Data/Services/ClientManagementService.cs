@@ -47,6 +47,13 @@ public sealed class ClientManagementService
         await using SqlTransaction transaction = (SqlTransaction)await connection.BeginTransactionAsync(cancellationToken);
         try
         {
+            await using SqlCommand check = new("""
+                IF EXISTS (SELECT 1 FROM dbo.Reservation WHERE IdClient = @IdClient)
+                    THROW 50003, 'Ce client est associé à des réservations et ne peut pas être supprimé.', 1;
+                """, connection, transaction);
+            check.Parameters.Add("@IdClient", SqlDbType.Int).Value = idClient;
+            await check.ExecuteNonQueryAsync(cancellationToken);
+
             const string sql = """
                 DECLARE @IdUtilisateur int;
                 SELECT @IdUtilisateur = IdUtilisateur FROM dbo.Client WHERE IdClient = @IdClient;

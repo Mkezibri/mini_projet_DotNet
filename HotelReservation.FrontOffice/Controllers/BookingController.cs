@@ -27,7 +27,12 @@ public sealed class BookingController(ClientAccountService accounts, ClientRoomS
     }
 
     [HttpGet("/Booking/Edit/{id:int}")]
-    public IActionResult Edit(int id) => View(new EditBookingViewModel { IdReservation = id, Arrival = DateTime.Today, Departure = DateTime.Today.AddDays(1) });
+    public async Task<IActionResult> Edit(int id)
+    {
+        Reservation? reservation = (await reservations.GetByClientAsync(await CurrentClientAsync())).FirstOrDefault(r => r.IdReservation == id);
+        if (reservation is null) return NotFound();
+        return View(new EditBookingViewModel { IdReservation = reservation.IdReservation, Arrival = reservation.DateArrivee, Departure = reservation.DateDepart });
+    }
 
     [HttpPost("/Booking/Edit/{id:int}"), ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, EditBookingViewModel model)

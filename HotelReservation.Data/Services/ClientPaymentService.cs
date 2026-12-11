@@ -9,7 +9,7 @@ public sealed class ClientPaymentService
 {
     public async Task CreatePendingAsync(int idReservation, decimal amount, ModePaiement mode, CancellationToken cancellationToken = default)
     {
-        if (idReservation <= 0 || amount < 0) throw new ArgumentException("Les informations de paiement sont invalides.");
+        if (idReservation <= 0 || amount <= 0) throw new ArgumentException("Les informations de paiement sont invalides.");
         await using SqlConnection connection = DatabaseConnection.GetConnection();
         await connection.OpenAsync(cancellationToken);
         const string sql = "IF NOT EXISTS (SELECT 1 FROM dbo.Paiement WHERE IdReservation=@Reservation AND Statut IN ('EnAttente','Paye')) INSERT INTO dbo.Paiement (IdReservation,DatePaiement,Montant,ModePaiement,Statut) VALUES (@Reservation,SYSUTCDATETIME(),@Amount,@Mode,'EnAttente');";

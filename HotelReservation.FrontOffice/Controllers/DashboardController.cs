@@ -26,7 +26,8 @@ public sealed class DashboardController(ClientAccountService accounts, ClientRes
         if (!ModelState.IsValid) return View(model);
         Client client = await CurrentClientAsync();
         client.Nom = model.Nom; client.Prenom = model.Prenom; client.Email = model.Email; client.Telephone = model.Telephone; client.Adresse = model.Adresse;
-        await accounts.UpdateAsync(client);
+        try { await accounts.UpdateAsync(client); }
+        catch (Exception ex) { ModelState.AddModelError("", ex.Message); return View(model); }
         return RedirectToAction(nameof(Profile));
     }
 

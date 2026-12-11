@@ -73,6 +73,8 @@ public sealed class ClientAccountService
             throw new ArgumentException("L’adresse e-mail et le mot de passe sont obligatoires.");
         if (password.Length < 8)
             throw new ArgumentException("Le mot de passe doit contenir au moins 8 caractères.");
+        if (System.Text.Encoding.UTF8.GetByteCount(password) > 72)
+            throw new ArgumentException("Le mot de passe est trop long (72 octets maximum).");
 
         await using SqlConnection connection = DatabaseConnection.GetConnection();
         await connection.OpenAsync(cancellationToken);
@@ -113,12 +115,17 @@ public sealed class ClientAccountService
     {
         await using SqlConnection connection = DatabaseConnection.GetConnection();
         await connection.OpenAsync(cancellationToken);
+        await using SqlCommand check = new("SELECT COUNT(*) FROM dbo.Utilisateur WHERE Email=@Email AND IdUtilisateur <> (SELECT IdUtilisateur FROM dbo.Client WHERE IdClient=@Id)", connection);
+        check.Parameters.Add("@Email", SqlDbType.NVarChar, 150).Value = client.Email.Trim();
+        check.Parameters.Add("@Id", SqlDbType.Int).Value = client.IdClient;
+        if (Convert.ToInt32(await check.ExecuteScalarAsync(cancellationToken)) > 0)
+            throw new InvalidOperationException("Cette adresse e-mail est déjà utilisée.");
         const string sql = "UPDATE U SET U.Nom=@Nom,U.Prenom=@Prenom,U.Email=@Email,U.Telephone=@Telephone FROM dbo.Utilisateur U INNER JOIN dbo.Client C ON C.IdUtilisateur=U.IdUtilisateur WHERE C.IdClient=@Id; UPDATE dbo.Client SET Adresse=@Adresse WHERE IdClient=@Id;";
         await using SqlCommand command = new(sql, connection);
         command.Parameters.Add("@Id", SqlDbType.Int).Value = client.IdClient;
         command.Parameters.Add("@Nom", SqlDbType.NVarChar, 100).Value = client.Nom;
         command.Parameters.Add("@Prenom", SqlDbType.NVarChar, 100).Value = client.Prenom;
-        command.Parameters.Add("@Email", SqlDbType.NVarChar, 150).Value = client.Email;
+        command.Parameters.Add("@Email", SqlDbType.NVarChar, 150).Value = client.Email.Trim();
         command.Parameters.Add("@Telephone", SqlDbType.NVarChar, 30).Value = (object?)client.Telephone ?? DBNull.Value;
         command.Parameters.Add("@Adresse", SqlDbType.NVarChar, 255).Value = (object?)client.Adresse ?? DBNull.Value;
         await command.ExecuteNonQueryAsync(cancellationToken);

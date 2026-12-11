@@ -17,9 +17,10 @@ public partial class ClientRoomsWindow : Window
         InitializeComponent();
         DateArrivee.SelectedDate = DateTime.Today;
         DateDepart.SelectedDate = DateTime.Today.AddDays(1);
+        Loaded += async (_, _) => await RechercherAsync();
     }
 
-    private async void Rechercher_Click(object sender, RoutedEventArgs e)
+    private async Task RechercherAsync()
     {
         TxtMessage.Text = "";
         try
@@ -28,6 +29,8 @@ public partial class ClientRoomsWindow : Window
         }
         catch (Exception ex) { TxtMessage.Text = ex.Message; }
     }
+
+    private async void Rechercher_Click(object sender, RoutedEventArgs e) => await RechercherAsync();
 
     private void Chambre_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
@@ -38,6 +41,11 @@ public partial class ClientRoomsWindow : Window
     private void Reserver_Click(object sender, RoutedEventArgs e)
     {
         if (selected is null) return;
-        new ClientBookingWindow(client, selected, DateArrivee.SelectedDate!.Value, DateDepart.SelectedDate!.Value) { Owner = this }.ShowDialog();
+        if (DateArrivee.SelectedDate is null || DateDepart.SelectedDate is null)
+        {
+            TxtMessage.Text = "Veuillez sélectionner les dates d'arrivée et de départ.";
+            return;
+        }
+        new ClientBookingWindow(client, selected, DateArrivee.SelectedDate.Value, DateDepart.SelectedDate.Value) { Owner = this }.ShowDialog();
     }
 }

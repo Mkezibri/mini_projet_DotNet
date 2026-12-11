@@ -16,7 +16,7 @@ public sealed class ClientRoomService
         const string sql = """
             SELECT C.IdChambre,C.Numero,C.Etage,C.Statut,T.Nom,T.Description,T.Capacite,COALESCE((SELECT TOP 1 TR.PrixParNuit FROM dbo.Tarif TR WHERE TR.IdChambre=C.IdChambre AND @Arrival < TR.DateFin AND @Departure > TR.DateDebut ORDER BY TR.DateDebut DESC),0)
             FROM dbo.Chambre C INNER JOIN dbo.TypeChambre T ON T.IdType=C.IdType
-            WHERE C.Statut='Disponible' AND NOT EXISTS (SELECT 1 FROM dbo.Reservation R WHERE R.IdChambre=C.IdChambre AND R.Statut IN ('EnAttentePaiement','Confirmee') AND R.DateArrivee < @Departure AND R.DateDepart > @Arrival)
+            WHERE C.Statut='Disponible' AND NOT EXISTS (SELECT 1 FROM dbo.Reservation R WHERE R.IdChambre=C.IdChambre AND R.Statut <> 'Annulee' AND R.DateArrivee < @Departure AND R.DateDepart > @Arrival)
             ORDER BY C.Numero;
             """;
         await using SqlCommand command = new(sql, connection);

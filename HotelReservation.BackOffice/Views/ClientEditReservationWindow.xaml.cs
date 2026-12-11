@@ -22,7 +22,9 @@ public partial class ClientEditReservationWindow : Window
     {
         try
         {
-            await service.ModifyAsync(client, reservation.IdReservation, DateArrivee.SelectedDate!.Value, DateDepart.SelectedDate!.Value);
+            if (DateArrivee.SelectedDate is null || DateDepart.SelectedDate is null)
+                throw new ArgumentException("Veuillez sélectionner les deux dates.");
+            await service.ModifyAsync(client, reservation.IdReservation, DateArrivee.SelectedDate.Value, DateDepart.SelectedDate.Value);
             MessageBox.Show("Réservation modifiée.", "Réservation", MessageBoxButton.OK, MessageBoxImage.Information);
             Close();
         }
