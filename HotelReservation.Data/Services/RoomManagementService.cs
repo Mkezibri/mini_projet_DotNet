@@ -13,7 +13,7 @@ public sealed class RoomManagementService
         List<ClientRoomDto> rooms = [];
         await using SqlConnection connection = DatabaseConnection.GetConnection();
         await connection.OpenAsync(cancellationToken);
-        const string sql = "SELECT C.IdChambre,C.Numero,C.Etage,T.Nom,T.Description,T.Capacite,COALESCE((SELECT TOP 1 TR.PrixParNuit FROM dbo.Tarif TR WHERE TR.IdChambre=C.IdChambre ORDER BY TR.DateDebut DESC),0) FROM dbo.Chambre C INNER JOIN dbo.TypeChambre T ON T.IdType=C.IdType ORDER BY C.Numero";
+        const string sql = "SELECT C.IdChambre,C.Numero,C.Etage,C.Statut,T.Nom,T.Description,T.Capacite,COALESCE((SELECT TOP 1 TR.PrixParNuit FROM dbo.Tarif TR WHERE TR.IdChambre=C.IdChambre ORDER BY TR.DateDebut DESC),0) FROM dbo.Chambre C INNER JOIN dbo.TypeChambre T ON T.IdType=C.IdType ORDER BY C.Numero";
         await using SqlCommand command = new(sql, connection);
         await using SqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))

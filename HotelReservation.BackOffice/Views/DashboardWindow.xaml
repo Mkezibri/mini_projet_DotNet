@@ -59,6 +59,12 @@
                              Margin="10,5"
                              Click="Chambres_Click"/>
 
+                    <Button x:Name="BtnTypesChambres"
+                            Content="Types de chambres"
+                            Height="45"
+                            Margin="10,5"
+                            Click="TypesChambres_Click"/>
+
                     <Button x:Name="BtnClients"
                             Content="Gestion des clients"
                             Height="45"

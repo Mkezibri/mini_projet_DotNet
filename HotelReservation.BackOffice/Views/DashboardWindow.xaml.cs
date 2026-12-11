@@ -75,6 +75,9 @@ namespace HotelReservation.BackOffice.Views
                 BtnChambres.Visibility =
                     Visibility.Collapsed;
 
+                BtnTypesChambres.Visibility =
+                    Visibility.Collapsed;
+
                 BtnImportExport.Visibility =
                     Visibility.Collapsed;
 
@@ -152,6 +155,17 @@ namespace HotelReservation.BackOffice.Views
             }
 
             new ClientsWindow { Owner = this }.ShowDialog();
+        }
+
+        private void TypesChambres_Click(object sender, RoutedEventArgs e)
+        {
+            if (utilisateurConnecte.Role != Role.Administrateur)
+            {
+                MessageBox.Show("Accès réservé aux administrateurs.");
+                return;
+            }
+
+            new TypesChambresWindow { Owner = this }.ShowDialog();
         }
     }
 }
