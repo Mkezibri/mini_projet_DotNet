@@ -5,8 +5,9 @@ using System.Windows.Media;
 using HotelReservation.Core.Enums;
 using HotelReservation.Data.Services;
 using HotelReservation.Data.Logs;
+using HotelReservation.BackOffice.Controllers;
 
-namespace HotelReservation.BackOffice
+namespace HotelReservation.BackOffice.Views
 {
     public partial class MainWindow : Window
     {
@@ -67,7 +68,7 @@ namespace HotelReservation.BackOffice
                     case Role.Administrateur:
 
                         DashboardWindow dashboardAdmin =
-                            new DashboardWindow(utilisateur);
+                            DashboardController.Ouvrir(utilisateur);
 
                         dashboardAdmin.Show();
                         Close();
@@ -77,7 +78,7 @@ namespace HotelReservation.BackOffice
                     case Role.Employe:
 
                         DashboardWindow dashboardEmploye =
-                            new DashboardWindow(utilisateur);
+                            DashboardController.Ouvrir(utilisateur);
 
                         dashboardEmploye.Show();
                         Close();

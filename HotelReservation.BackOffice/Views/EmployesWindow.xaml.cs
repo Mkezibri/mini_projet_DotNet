@@ -8,7 +8,7 @@ using HotelReservation.Core.Models;
 using HotelReservation.Data.Repositories;
 using Microsoft.Data.SqlClient;
 
-namespace HotelReservation.BackOffice
+namespace HotelReservation.BackOffice.Views
 {
     public partial class EmployesWindow : Window
     {

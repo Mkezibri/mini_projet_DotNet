@@ -3,8 +3,9 @@ using System.Windows;
 using HotelReservation.Core.Models;
 using HotelReservation.Core.Enums;
 using HotelReservation.Data.Logs;
+using HotelReservation.BackOffice.Controllers;
 
-namespace HotelReservation.BackOffice
+namespace HotelReservation.BackOffice.Views
 {
     public partial class DashboardWindow : Window
     {
@@ -59,7 +60,7 @@ namespace HotelReservation.BackOffice
             }
 
             EmployesWindow fenetre =
-                new EmployesWindow(utilisateurConnecte);
+                EmployesController.Ouvrir(utilisateurConnecte);
 
             fenetre.Owner = this;
 
@@ -74,7 +75,7 @@ namespace HotelReservation.BackOffice
                 $"Utilisateur ID={utilisateurConnecte.IdUtilisateur}, " +
                 $"Rôle={utilisateurConnecte.Role}");
 
-            MainWindow login = new MainWindow();
+            MainWindow login = LoginController.Ouvrir();
 
             login.Show();
 
