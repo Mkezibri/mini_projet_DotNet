@@ -1,0 +1,128 @@
+﻿<Window x:Class="HotelReservation.BackOffice.Views.DashboardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Hotel Reservation - Tableau de bord"
+        Height="650"
+        Width="1050"
+        WindowStartupLocation="CenterScreen"
+        Background="#F1F5F9">
+
+    <Grid>
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Menu lateral -->
+        <Border Grid.Column="0"
+                Background="#1E293B">
+
+            <DockPanel>
+
+                <Button Content="Déconnexion"
+                        DockPanel.Dock="Bottom"
+                        Height="45"
+                        Margin="15"
+                        Background="#DC2626"
+                        Foreground="White"
+                        Click="Deconnexion_Click"/>
+
+                <StackPanel>
+
+                    <TextBlock Text="HOTEL"
+                               Foreground="White"
+                               FontSize="27"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"
+                               Margin="0,30,0,0"/>
+
+                    <TextBlock Text="RESERVATION"
+                               Foreground="#94A3B8"
+                               FontSize="15"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,35"/>
+
+                    <Button Content="Tableau de bord"
+                            Height="45"
+                            Margin="10,5"/>
+
+                    <Button x:Name="BtnEmployes"
+                            Content="Gestion des employés"
+                            Height="45"
+                            Margin="10,5"
+                            Click="Employes_Click"/>
+
+                    <Button x:Name="BtnChambres"
+                            Content="Gestion des chambres"
+                            Height="45"
+                            Margin="10,5"/>
+
+                    <Button Content="Gestion des clients"
+                            Height="45"
+                            Margin="10,5"/>
+
+                    <Button Content="Réservations"
+                            Height="45"
+                            Margin="10,5"/>
+
+                    <Button Content="Paiements"
+                            Height="45"
+                            Margin="10,5"/>
+
+                    <Button Content="Alertes"
+                            Height="45"
+                            Margin="10,5"/>
+
+                    <Button x:Name="BtnImportExport"
+                            Content="Import / Export"
+                            Height="45"
+                            Margin="10,5"/>
+
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Contenu principal -->
+        <StackPanel Grid.Column="1"
+                    Margin="35">
+
+            <TextBlock Text="Tableau de bord"
+                       FontSize="30"
+                       FontWeight="Bold"
+                       Foreground="#1E293B"/>
+
+            <TextBlock x:Name="TxtBienvenue"
+                       FontSize="20"
+                       Margin="0,25,0,10"/>
+
+            <TextBlock x:Name="TxtRole"
+                       FontSize="16"
+                       Foreground="#64748B"/>
+
+            <Border Background="White"
+                    CornerRadius="10"
+                    Padding="25"
+                    Margin="0,30,0,0">
+
+                <StackPanel>
+
+                    <TextBlock Text="Authentification réussie"
+                               Foreground="Green"
+                               FontSize="20"
+                               FontWeight="Bold"/>
+
+                    <TextBlock Text="Bienvenue dans le système de gestion des réservations de l'hôtel."
+                               TextWrapping="Wrap"
+                               FontSize="16"
+                               Margin="0,15,0,0"/>
+
+                </StackPanel>
+
+            </Border>
+
+        </StackPanel>
+
+    </Grid>
+
+</Window>

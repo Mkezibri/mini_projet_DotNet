@@ -1,0 +1,270 @@
+﻿<Window x:Class="HotelReservation.BackOffice.Views.EmployesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Gestion des employés"
+        Height="720"
+        Width="1150"
+        MinWidth="950"
+        MinHeight="650"
+        WindowStartupLocation="CenterScreen"
+        Background="#F1F5F9">
+
+    <Grid Margin="25">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Gestion des employés"
+                   FontSize="28"
+                   FontWeight="Bold"
+                   Foreground="#1E293B"
+                   Margin="0,0,0,25"/>
+
+        <Grid Grid.Row="1">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="310"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- FORMULAIRE -->
+
+            <Border Grid.Column="0"
+                    Background="White"
+                    CornerRadius="10"
+                    Padding="20"
+                    Margin="0,0,15,0">
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+
+                    <StackPanel>
+
+                        <TextBlock Text="Informations employé"
+                                   FontSize="19"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,15"/>
+
+                        <TextBlock Text="Nom"/>
+
+                        <TextBox x:Name="TxtNom"
+                                 Height="30"
+                                 Margin="0,5,0,10"/>
+
+                        <TextBlock Text="Prénom"/>
+
+                        <TextBox x:Name="TxtPrenom"
+                                 Height="30"
+                                 Margin="0,5,0,10"/>
+
+                        <TextBlock Text="Email"/>
+
+                        <TextBox x:Name="TxtEmail"
+                                 Height="30"
+                                 Margin="0,5,0,10"/>
+
+                        <TextBlock Text="Téléphone"/>
+
+                        <TextBox x:Name="TxtTelephone"
+                                 Height="30"
+                                 Margin="0,5,0,10"/>
+
+                        <TextBlock Text="Matricule"/>
+
+                        <TextBox x:Name="TxtMatricule"
+                                 Height="30"
+                                 Margin="0,5,0,10"/>
+
+                        <TextBlock Text="Poste"/>
+
+                        <ComboBox x:Name="CmbPoste"
+                                  Height="30"
+                                  IsEditable="True"
+                                  Margin="0,5,0,10">
+
+                            <ComboBoxItem Content="Receptionniste"/>
+                            <ComboBoxItem Content="Comptable"/>
+                            <ComboBoxItem Content="Responsable"/>
+                            <ComboBoxItem Content="Agent entretien"/>
+
+                        </ComboBox>
+
+                        <TextBlock Text="Mot de passe (ajout uniquement)"/>
+
+                        <PasswordBox x:Name="TxtMotDePasse"
+                                     Height="30"
+                                     Margin="0,5,0,15"/>
+
+                        <UniformGrid Columns="2">
+
+                            <Button Content="Ajouter"
+                                    Height="38"
+                                    Margin="3"
+                                    Background="#16A34A"
+                                    Foreground="White"
+                                    Click="Ajouter_Click"/>
+
+                            <Button Content="Modifier"
+                                    Height="38"
+                                    Margin="3"
+                                    Background="#2563EB"
+                                    Foreground="White"
+                                    Click="Modifier_Click"/>
+
+                            <Button Content="Supprimer"
+                                    Height="38"
+                                    Margin="3"
+                                    Background="#DC2626"
+                                    Foreground="White"
+                                    Click="Supprimer_Click"/>
+
+                            <Button Content="Vider"
+                                    Height="38"
+                                    Margin="3"
+                                    Click="Vider_Click"/>
+
+                        </UniformGrid>
+
+                    </StackPanel>
+
+                </ScrollViewer>
+
+            </Border>
+
+            <!-- LISTE DES EMPLOYES -->
+
+            <Border Grid.Column="1"
+                    Background="White"
+                    CornerRadius="10"
+                    Padding="15">
+
+                <DockPanel>
+
+                    <StackPanel DockPanel.Dock="Top">
+
+                        <TextBlock Text="Liste des employés"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,15"/>
+
+                        <TextBlock Text="Recherche"/>
+
+                        <TextBox x:Name="TxtRecherche"
+                                 Height="35"
+                                 Margin="0,5,0,10"
+                                 TextChanged="Recherche_TextChanged"/>
+
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="0,0,0,15">
+
+                            <ComboBox x:Name="CmbFiltre"
+                                      Width="160"
+                                      Height="32"
+                                      SelectedIndex="0"
+                                      SelectionChanged="Filtre_Changed">
+
+                                <ComboBoxItem Content="Tous les postes"/>
+                                <ComboBoxItem Content="Receptionniste"/>
+                                <ComboBoxItem Content="Comptable"/>
+                                <ComboBoxItem Content="Responsable"/>
+                                <ComboBoxItem Content="Agent entretien"/>
+
+                            </ComboBox>
+
+                            <ComboBox x:Name="CmbTri"
+                                      Width="160"
+                                      Height="32"
+                                      Margin="10,0,0,0"
+                                      SelectedIndex="0"
+                                      SelectionChanged="Filtre_Changed">
+
+                                <ComboBoxItem Content="Nom croissant"/>
+                                <ComboBoxItem Content="Nom décroissant"/>
+                                <ComboBoxItem Content="Matricule"/>
+
+                            </ComboBox>
+
+                            <Button Content="Actualiser"
+                                    Width="95"
+                                    Margin="10,0,0,0"
+                                    Click="Actualiser_Click"/>
+
+                        </StackPanel>
+
+                    </StackPanel>
+
+                    <!-- PAGINATION -->
+
+                    <StackPanel DockPanel.Dock="Bottom"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Center"
+                                Margin="0,15,0,0">
+
+                        <Button Content="Précédent"
+                                Width="90"
+                                Height="32"
+                                Click="Precedent_Click"/>
+
+                        <TextBlock x:Name="TxtPage"
+                                   VerticalAlignment="Center"
+                                   Margin="15,0"/>
+
+                        <Button Content="Suivant"
+                                Width="90"
+                                Height="32"
+                                Click="Suivant_Click"/>
+
+                    </StackPanel>
+
+                    <DataGrid x:Name="GridEmployes"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserSortColumns="False"
+                              SelectionMode="Single"
+                              SelectionChanged="GridEmployes_SelectionChanged">
+
+                        <DataGrid.Columns>
+
+                            <DataGridTextColumn Header="ID"
+                                Binding="{Binding IdEmploye}"
+                                Width="45"/>
+
+                            <DataGridTextColumn Header="Nom"
+                                Binding="{Binding Nom}"
+                                Width="*"/>
+
+                            <DataGridTextColumn Header="Prénom"
+                                Binding="{Binding Prenom}"
+                                Width="*"/>
+
+                            <DataGridTextColumn Header="Email"
+                                Binding="{Binding Email}"
+                                Width="1.7*"/>
+
+                            <DataGridTextColumn Header="Téléphone"
+                                Binding="{Binding Telephone}"
+                                Width="*"/>
+
+                            <DataGridTextColumn Header="Matricule"
+                                Binding="{Binding Matricule}"
+                                Width="*"/>
+
+                            <DataGridTextColumn Header="Poste"
+                                Binding="{Binding Poste}"
+                                Width="*"/>
+
+                        </DataGrid.Columns>
+
+                    </DataGrid>
+
+                </DockPanel>
+
+            </Border>
+
+        </Grid>
+
+    </Grid>
+
+</Window>
