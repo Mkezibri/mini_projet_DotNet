@@ -8,13 +8,7 @@ namespace HotelReservation.Data.Database
     {
         public static void Initialiser()
         {
-            AjouterUtilisateur(
-                "Admin", "Hotel",
-                "admin@hotel.test",
-                "AdminTest2026!",
-                "Administrateur",
-                "ADM001",
-                "Directeur");
+            InitialiserAdministrateurs();
 
             AjouterUtilisateur(
                 "Amine", "Karim",
@@ -37,10 +31,21 @@ namespace HotelReservation.Data.Database
                 "ClientTest2026#2",
                 "Client",
                 "", "");
+        }
+
+        public static void InitialiserAdministrateurs()
+        {
+            AjouterUtilisateur(
+                "Admin", "Hotel",
+                "admin@admin.com",
+                "AdminTest2026!",
+                "Administrateur",
+                "ADM001",
+                "Directeur");
 
             AjouterUtilisateur(
                 "Admin", "Secondaire",
-                "admin2@hotel.test",
+                "admin2@admin.com",
                 "AdminTest2026#2",
                 "Administrateur",
                 "ADM002",

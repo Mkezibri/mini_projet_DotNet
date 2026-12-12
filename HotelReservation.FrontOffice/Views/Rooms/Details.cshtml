@@ -1,0 +1,58 @@
+@model RoomDetailsViewModel
+@{
+    ViewData["Title"] = Model.Room.Type;
+}
+
+<div class="room-detail">
+    <a class="back-link" asp-controller="Home" asp-action="Index" asp-fragment="rooms">← Retour aux chambres</a>
+    <section class="room-detail-hero">
+        <div class="room-detail-photo">
+            <img src="@Model.Room.PhotoUrl" alt="@Model.Room.Type, chambre @Model.Room.Numero" />
+            <span class="room-photo-label">LARITA · @Model.Room.Type</span>
+        </div>
+        <div class="room-detail-copy">
+            <p class="eyebrow">CHAMBRE @Model.Room.Numero · ÉTAGE @Model.Room.Etage</p>
+            <h1>@Model.Room.Type</h1>
+            <p class="room-detail-description">@Model.Room.Description</p>
+            <div class="room-feature-list">
+                <span>Jusqu’à @Model.Room.Capacite personne@(Model.Room.Capacite > 1 ? "s" : "")</span>
+                @foreach (string equipment in Model.Room.Equipements.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    <span>@equipment</span>
+                }
+            </div>
+            <p class="room-detail-price"><strong>@Model.Room.PrixParNuit.ToString("0.00") €</strong><span> / nuit, à partir de</span></p>
+        </div>
+    </section>
+
+    <section class="availability-panel" aria-labelledby="availability-title">
+        <div>
+            <p class="eyebrow">VOTRE SÉJOUR</p>
+            <h2 id="availability-title">Vérifier les disponibilités</h2>
+            <p class="muted-copy">Choisissez vos dates et le nombre de voyageurs pour obtenir votre tarif total.</p>
+        </div>
+        <form asp-controller="Rooms" asp-action="Details" asp-route-id="@Model.Room.IdChambre" method="get" class="availability-form">
+            <input type="hidden" name="checkAvailability" value="true" />
+            <label asp-for="Arrival">Arrivée<input asp-for="Arrival" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" /></label>
+            <label asp-for="Departure">Départ<input asp-for="Departure" class="form-control" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" /></label>
+            <label asp-for="People">Voyageurs<input asp-for="People" class="form-control" min="1" max="@Model.Room.Capacite" /></label>
+            <button class="btn btn-dark">Vérifier</button>
+        </form>
+
+        @if (Model.AvailabilityChecked)
+        {
+            if (Model.IsAvailable)
+            {
+                <div class="quote-result">
+                    <div><span class="availability-badge">Disponible pour vos dates</span><p>@Model.Nights nuit@(Model.Nights > 1 ? "s" : "") · @Model.Room.PrixParNuit.ToString("0.00") € / nuit</p></div>
+                    <div class="quote-total"><span>Total du séjour</span><strong>@Model.TotalPrice.ToString("0.00") €</strong></div>
+                    <a class="btn btn-gold" asp-controller="Booking" asp-action="Create" asp-route-roomId="@Model.Room.IdChambre" asp-route-arrival="@Model.Arrival.ToString("yyyy-MM-dd")" asp-route-departure="@Model.Departure.ToString("yyyy-MM-dd")" asp-route-people="@Model.People">Continuer</a>
+                </div>
+            }
+            else
+            {
+                <div class="availability-message" role="status">@Model.AvailabilityMessage</div>
+            }
+        }
+    </section>
+</div>

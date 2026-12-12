@@ -1,3 +1,25 @@
 @model EditBookingViewModel
-@{ ViewData["Title"] = "Modifier une réservation"; }
-<h1>Modifier ma réservation</h1><p>La modification est possible avant la date d’arrivée et sous réserve de disponibilité.</p><form asp-action="Edit" asp-route-id="@Model.IdReservation" method="post" class="row g-3 col-lg-8"><div asp-validation-summary="ModelOnly" class="text-danger"></div><input asp-for="IdReservation" type="hidden" /><div class="col-md-6"><label asp-for="Arrival" class="form-label">Nouvelle arrivée</label><input asp-for="Arrival" class="form-control" /></div><div class="col-md-6"><label asp-for="Departure" class="form-label">Nouveau départ</label><input asp-for="Departure" class="form-control" /></div><button class="btn btn-primary">Enregistrer les modifications</button></form>
+@{
+    ViewData["Title"] = "Modifier une réservation";
+}
+
+<section class="booking-shell">
+    <p class="eyebrow">VOTRE SÉJOUR</p>
+    <h1>Modifier la réservation</h1>
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <form asp-action="Edit" asp-route-id="@Model.IdReservation" method="post" class="booking-form">
+        <input asp-for="IdReservation" type="hidden" />
+        <p class="eyebrow">@Model.RoomSummary</p>
+        <p class="muted-copy mb-4">Les changements restent soumis à disponibilité. Votre montant sera recalculé avec le tarif correspondant aux nouvelles dates.</p>
+        <div class="row g-3">
+            <div class="col-md-4"><label asp-for="Arrival">Nouvelle arrivée<input asp-for="Arrival" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" /></label></div>
+            <div class="col-md-4"><label asp-for="Departure">Nouveau départ<input asp-for="Departure" class="form-control" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" /></label></div>
+            <div class="col-md-4"><label asp-for="People">Voyageurs<input asp-for="People" class="form-control" min="1" max="20" /></label></div>
+        </div>
+        <div class="policy-note mt-4">La modification est possible plus de 48 heures avant l’arrivée prévue. À 48 heures ou moins, les dates ne peuvent plus être modifiées.</div>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+            <a class="btn-outline-gold" asp-controller="Dashboard" asp-action="Index">Retour à mes réservations</a>
+            <button class="btn btn-gold">Enregistrer les modifications</button>
+        </div>
+    </form>
+</section>

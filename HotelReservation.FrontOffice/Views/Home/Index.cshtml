@@ -1,6 +1,56 @@
-@model SearchRoomsViewModel
-@{ ViewData["Title"] = "Accueil"; }
-<section class="hero mb-4"><h1>Bienvenue à l’Hotel Reservation</h1><p class="lead">Trouvez une chambre confortable et réservez votre séjour en quelques clics.</p></section>
-<h2>Rechercher une chambre disponible</h2>
-<form asp-action="Search" method="post" class="row g-3 mb-4"><div asp-validation-summary="ModelOnly" class="text-danger"></div><div class="col-md-4"><label asp-for="Arrival" class="form-label">Arrivée</label><input asp-for="Arrival" class="form-control" /></div><div class="col-md-4"><label asp-for="Departure" class="form-label">Départ</label><input asp-for="Departure" class="form-control" /></div><div class="col-md-4 d-flex align-items-end"><button class="btn btn-primary w-100">Rechercher</button></div></form>
-@if (Model.Rooms.Count > 0){<div class="row g-3">@foreach(var room in Model.Rooms){<div class="col-md-4"><div class="card room-card"><div class="card-body"><h5>@room.Type - chambre @room.Numero</h5><p>@room.Description</p><p>Étage @room.Etage · capacité @room.Capacite personnes</p><strong>@room.PrixParNuit.ToString("0.00") € / nuit</strong><a class="btn btn-outline-primary w-100 mt-3" asp-controller="Booking" asp-action="Create" asp-route-arrival="@Model.Arrival.ToString("yyyy-MM-dd")" asp-route-departure="@Model.Departure.ToString("yyyy-MM-dd")" asp-route-roomId="@room.IdChambre">Réserver</a></div></div></div>}</div>}else if (Context.Request.Method == "POST"){<div class="alert alert-warning">Aucune chambre disponible pour ces dates.</div>}
+@model IReadOnlyList<ClientRoomDto>
+@{
+    ViewData["Title"] = "Chambres & suites";
+}
+
+<section class="home-hero" aria-labelledby="hero-title">
+    <img class="home-hero-image" src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=2200&q=90" alt="Suite élégante de l’hôtel Larita" />
+    <div class="home-hero-shade"></div>
+    <div class="home-hero-content">
+        <p class="eyebrow eyebrow-light">SÉJOURS D’EXCEPTION · AU CŒUR DE LA VILLE</p>
+        <h1 id="hero-title">Une chambre à votre image.<br />Un séjour inoubliable.</h1>
+        <p>Découvrez notre collection de chambres et suites, pensées pour votre confort.</p>
+        <a class="btn btn-gold" href="#rooms">Explorer les chambres</a>
+    </div>
+    <span class="hero-caption">LARITA · HÔTEL DE LUXE</span>
+</section>
+
+<section class="room-collection" id="rooms" aria-labelledby="rooms-title">
+    <div class="section-heading">
+        <p class="eyebrow">ÉLÉGANCE & CONFORT</p>
+        <h2 id="rooms-title">Chambres & suites</h2>
+        <p>Choisissez l’espace qui accompagnera votre prochain séjour.</p>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">Les chambres seront bientôt disponibles.</div>
+    }
+    else
+    {
+        <div class="room-grid">
+            @foreach (ClientRoomDto room in Model)
+            {
+                <article class="room-card">
+                    <a class="room-card-image" asp-controller="Rooms" asp-action="Details" asp-route-id="@room.IdChambre" aria-label="Découvrir @room.Type, chambre @room.Numero">
+                        <img src="@room.PhotoUrl" alt="@room.Type" loading="lazy" />
+                        <span class="room-card-number">CHAMBRE @room.Numero</span>
+                    </a>
+                    <div class="room-card-content">
+                        <div class="room-card-meta">
+                            <span>@room.Capacite PERSONNE@(room.Capacite > 1 ? "S" : "")</span>
+                            <span>·</span>
+                            <span>ÉTAGE @room.Etage</span>
+                        </div>
+                        <h3>@room.Type</h3>
+                        <p>@room.Description</p>
+                        <div class="room-card-bottom">
+                            <p class="room-price"><span>À partir de</span><strong>@room.PrixParNuit.ToString("0") €</strong><span> / nuit</span></p>
+                            <a class="room-link" asp-controller="Rooms" asp-action="Details" asp-route-id="@room.IdChambre">Découvrir <span aria-hidden="true">→</span></a>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>

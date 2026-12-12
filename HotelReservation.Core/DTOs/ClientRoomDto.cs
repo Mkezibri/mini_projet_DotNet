@@ -10,4 +10,7 @@ public sealed class ClientRoomDto
     public int Capacite { get; init; }
     public decimal PrixParNuit { get; init; }
     public string Statut { get; init; } = "";
+    public string PhotoUrl { get; init; } = "";
+    public string Equipements { get; init; } = "";
+    public bool EnMaintenance { get; init; }
 }

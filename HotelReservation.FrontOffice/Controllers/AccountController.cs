@@ -12,29 +12,41 @@ namespace HotelReservation.FrontOffice.Controllers;
 
 public sealed class AccountController(ClientAccountService accounts, IEmailQueue emailQueue) : Controller
 {
-    [HttpGet] public IActionResult Login(string? returnUrl = null) => View(new LoginViewModel { });
+    [HttpGet]
+    public IActionResult Login(string? returnUrl = null)
+    {
+        ViewData["ReturnUrl"] = returnUrl;
+        return View(new LoginViewModel());
+    }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
     {
+        ViewData["ReturnUrl"] = returnUrl;
         if (!ModelState.IsValid) return View(model);
         Client? client = await accounts.AuthenticateAsync(model.Email, model.Password);
         if (client is null) { ModelState.AddModelError("", "Email ou mot de passe incorrect."); return View(model); }
         await SignInAsync(client, model.RememberMe);
-        return LocalRedirect(string.IsNullOrWhiteSpace(returnUrl) ? "/Dashboard" : returnUrl);
+        return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl! : "/Dashboard");
     }
 
-    [HttpGet] public IActionResult Register() => View(new RegisterViewModel());
+    [HttpGet]
+    public IActionResult Register(string? returnUrl = null)
+    {
+        ViewData["ReturnUrl"] = returnUrl;
+        return View(new RegisterViewModel());
+    }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Register(RegisterViewModel model)
+    public async Task<IActionResult> Register(RegisterViewModel model, string? returnUrl = null)
     {
+        ViewData["ReturnUrl"] = returnUrl;
         if (!ModelState.IsValid) return View(model);
         try
         {
             Client client = await accounts.RegisterAsync(new Client { Nom = model.Nom, Prenom = model.Prenom, Email = model.Email, Telephone = model.Telephone, Adresse = model.Adresse }, model.Password);
             await SignInAsync(client, false);
-            return RedirectToAction("Index", "Home");
+            return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl!) : RedirectToAction("Index", "Home");
         }
         catch (Exception ex) { ModelState.AddModelError("", ex.Message); return View(model); }
     }

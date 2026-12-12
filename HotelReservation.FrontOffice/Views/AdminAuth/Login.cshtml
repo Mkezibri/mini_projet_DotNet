@@ -1,0 +1,20 @@
+@model LoginViewModel
+@{ ViewData["Title"] = "Connexion administrateur"; }
+<section class="account-card admin-login-card">
+    <p class="eyebrow">ESPACE DE GESTION</p>
+    <h1>Connexion administrateur</h1>
+    <p class="muted-copy">L’accès est réservé aux comptes administrateur utilisant une adresse professionnelle <code>@@admin.com</code>.</p>
+    <form asp-action="Login" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <label asp-for="Email" class="form-label">Adresse professionnelle</label>
+        <input asp-for="Email" class="form-control mb-3" autocomplete="username" />
+        <label asp-for="Password" class="form-label">Mot de passe</label>
+        <input asp-for="Password" class="form-control mb-3" autocomplete="current-password" />
+        <div class="form-check mb-3">
+            <input asp-for="RememberMe" class="form-check-input" />
+            <label asp-for="RememberMe" class="form-check-label">Se souvenir de moi</label>
+        </div>
+        <button class="btn btn-gold" type="submit">Accéder à l’administration</button>
+    </form>
+    <a asp-controller="Account" asp-action="Login" class="d-block mt-3">Retour à la connexion client</a>
+</section>

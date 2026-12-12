@@ -11,7 +11,11 @@ namespace HotelReservation.FrontOffice.Controllers;
 public sealed class DashboardController(ClientAccountService accounts, ClientReservationService reservations) : Controller
 {
     [HttpGet("/Dashboard")]
-    public async Task<IActionResult> Index() => View(await reservations.GetByClientAsync(await CurrentClientAsync()));
+    public async Task<IActionResult> Index()
+    {
+        ViewData["FreeCancellationHours"] = ReservationPolicy.FreeCancellationHours;
+        return View(await reservations.GetByClientAsync(await CurrentClientAsync()));
+    }
 
     [HttpGet("/Profile")]
     public async Task<IActionResult> Profile()

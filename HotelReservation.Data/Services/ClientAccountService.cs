@@ -71,6 +71,8 @@ public sealed class ClientAccountService
     {
         if (string.IsNullOrWhiteSpace(client.Email) || string.IsNullOrWhiteSpace(password))
             throw new ArgumentException("L’adresse e-mail et le mot de passe sont obligatoires.");
+        if (AdminAccountService.IsAdminEmail(client.Email))
+            throw new ArgumentException("Cette adresse est réservée aux comptes administrateur.");
         if (password.Length < 8)
             throw new ArgumentException("Le mot de passe doit contenir au moins 8 caractères.");
         if (System.Text.Encoding.UTF8.GetByteCount(password) > 72)

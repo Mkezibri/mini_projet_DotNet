@@ -1,0 +1,155 @@
+@model AdminDashboardViewModel
+@using System.Globalization
+@{ ViewData["Title"] = "Administration"; }
+<section class="admin-page">
+    <div class="dashboard-heading">
+        <div>
+            <p class="eyebrow">LARITA · ADMINISTRATION</p>
+            <h1>Tableau de bord</h1>
+            <p class="muted-copy">Vue d’ensemble de l’activité et de l’occupation de l’hôtel.</p>
+        </div>
+        <a class="btn-outline-gold" asp-action="Rooms">Gérer les chambres</a>
+    </div>
+
+    <div class="admin-visuals" id="admin-statistics"
+         data-stats-url="@Url.Action("Statistics", "Admin")"
+         data-refresh-seconds="60">
+        <section class="admin-visual-card occupancy-card" aria-labelledby="occupancy-title">
+            <div class="visual-card-heading">
+                <div><p class="eyebrow">AUJOURD’HUI</p><h2 id="occupancy-title">Occupation des chambres</h2></div>
+                <span class="visual-total"><strong id="rooms-total">@Model.Statistiques.NombreChambres</strong> chambres</span>
+            </div>
+            <div class="occupancy-visual">
+                <div class="occupancy-ring" id="occupancy-ring"
+                     role="img"
+                     aria-label="Taux d’occupation : @Model.Statistiques.TauxOccupation.ToString("0") pour cent"
+                     style="--progress: @Model.Statistiques.TauxOccupation.ToString("0.##", CultureInfo.InvariantCulture)%">
+                    <div class="occupancy-ring-center">
+                        <strong id="occupancy-rate">@Model.Statistiques.TauxOccupation.ToString("0")%</strong>
+                        <span>occupées</span>
+                    </div>
+                </div>
+                <div class="occupancy-legend">
+                    <div><span class="legend-swatch occupied-swatch"></span><span>Louées</span><strong id="rooms-occupied">@Model.Statistiques.NombreChambresOccupees</strong></div>
+                    <div><span class="legend-swatch available-swatch"></span><span>Disponibles</span><strong id="rooms-available">@Model.Statistiques.NombreChambresDisponibles</strong></div>
+                    <div><span class="legend-swatch maintenance-swatch"></span><span>Maintenance</span><strong id="rooms-maintenance">@Model.Statistiques.NombreChambresMaintenance</strong></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="admin-visual-card revenue-card" aria-labelledby="revenue-title">
+            <div class="visual-card-heading">
+                <div><p class="eyebrow">REVENUS & RÉSERVATIONS</p><h2 id="revenue-title">Montants générés</h2></div>
+                <span class="live-indicator"><i></i> Actualisé automatiquement</span>
+            </div>
+            <div class="revenue-total">
+                <span>Valeur des séjours réservés</span>
+                <strong id="booking-revenue">@Model.Statistiques.ValeurReservations.ToString("C", CultureInfo.GetCultureInfo("fr-FR"))</strong>
+                <small>Somme des tarifs totaux des réservations non annulées</small>
+            </div>
+            <div class="revenue-bars" role="img" aria-label="Comparaison des revenus réservés et des paiements encaissés">
+                <div class="revenue-bar-row">
+                    <div><span>Réservé</span><strong id="booking-revenue-legend">@Model.Statistiques.ValeurReservations.ToString("C", CultureInfo.GetCultureInfo("fr-FR"))</strong></div>
+                    <div class="revenue-track"><span class="revenue-fill booking-fill" id="booking-revenue-bar" style="--bar-width: 100%"></span></div>
+                </div>
+                <div class="revenue-bar-row">
+                    <div><span>Encaissé</span><strong id="paid-revenue">@Model.Statistiques.ChiffreAffaires.ToString("C", CultureInfo.GetCultureInfo("fr-FR"))</strong></div>
+                    <div class="revenue-track"><span class="revenue-fill paid-fill" id="paid-revenue-bar" style="--bar-width: @(Model.Statistiques.ValeurReservations > 0 ? Math.Min(100, Model.Statistiques.ChiffreAffaires / Model.Statistiques.ValeurReservations * 100).ToString("0.##", CultureInfo.InvariantCulture) : "0")%"></span></div>
+                </div>
+            </div>
+            <div class="revenue-footer">
+                <span><strong id="reservation-count">@Model.Statistiques.NombreReservations</strong> réservations</span>
+                <span><strong id="pending-payments">@Model.Statistiques.NombrePaiementsEnAttente</strong> paiement(s) en attente</span>
+            </div>
+        </section>
+    </div>
+    <p class="stats-updated">Dernière actualisation : <time id="stats-updated-at">@DateTime.Now.ToString("HH:mm:ss")</time></p>
+
+    <div class="dashboard-stats admin-stats admin-secondary-stats">
+        <article class="stat-card"><span>Chambres au total</span><strong id="secondary-rooms-total">@Model.Statistiques.NombreChambres</strong></article>
+        <article class="stat-card"><span>Arrivées du jour</span><strong id="arrivals-today">@Model.Statistiques.NombreArriveesDuJour</strong></article>
+        <article class="stat-card"><span>Départs du jour</span><strong id="departures-today">@Model.Statistiques.NombreDepartsDuJour</strong></article>
+        <article class="stat-card"><span>Réservations aujourd’hui</span><strong id="reservations-today">@Model.Statistiques.NombreReservationsDuJour</strong></article>
+    </div>
+
+    <section class="admin-panel">
+        <div class="reservation-heading">
+            <div><p class="eyebrow">À SUIVRE</p><h2>Alertes importantes</h2></div>
+            <span class="muted-copy"><strong id="arrivals-summary">@Model.Statistiques.NombreArriveesDuJour</strong> arrivée(s) · <strong id="departures-summary">@Model.Statistiques.NombreDepartsDuJour</strong> départ(s) aujourd’hui</span>
+        </div>
+        @if (Model.Alertes.Count == 0)
+        {
+            <p class="empty-state">Aucune alerte importante pour le moment.</p>
+        }
+        else
+        {
+            <ul class="admin-alert-list">
+                @foreach (var alerte in Model.Alertes.Take(8))
+                {
+                    <li>
+                        <span class="status-pill">@alerte.Type</span>
+                        <span>@alerte.Message</span>
+                        <time>@alerte.DateAlerte.ToString("dd/MM/yyyy HH:mm")</time>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <script>
+    (() => {
+        const root = document.getElementById("admin-statistics");
+        if (!root) return;
+
+        const currency = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+        const setText = (id, value) => {
+            const element = document.getElementById(id);
+            if (element) element.textContent = value;
+        };
+
+        const refresh = async () => {
+            try {
+                const response = await fetch(root.dataset.statsUrl, {
+                    headers: { "Accept": "application/json" },
+                    credentials: "same-origin",
+                    cache: "no-store"
+                });
+                if (!response.ok) throw new Error(`Statistiques indisponibles (${response.status}).`);
+
+                const stats = await response.json();
+                const rate = Math.max(0, Math.min(100, Number(stats.tauxOccupation) || 0));
+                const bookingRevenue = Number(stats.valeurReservations) || 0;
+                const paidRevenue = Number(stats.chiffreAffaires) || 0;
+                const paidRatio = bookingRevenue > 0 ? Math.min(100, paidRevenue / bookingRevenue * 100) : 0;
+                const ring = document.getElementById("occupancy-ring");
+                ring.style.setProperty("--progress", `${rate}%`);
+                ring.setAttribute("aria-label", `Taux d’occupation : ${Math.round(rate)} pour cent`);
+
+                setText("occupancy-rate", `${Math.round(rate)}%`);
+                setText("rooms-total", stats.nombreChambres);
+                setText("secondary-rooms-total", stats.nombreChambres);
+                setText("rooms-occupied", stats.nombreChambresOccupees);
+                setText("rooms-available", stats.nombreChambresDisponibles);
+                setText("rooms-maintenance", stats.nombreChambresMaintenance);
+                setText("booking-revenue", currency.format(bookingRevenue));
+                setText("booking-revenue-legend", currency.format(bookingRevenue));
+                setText("paid-revenue", currency.format(paidRevenue));
+                document.getElementById("booking-revenue-bar").style.setProperty("--bar-width", `${bookingRevenue > 0 ? 100 : 0}%`);
+                document.getElementById("paid-revenue-bar").style.setProperty("--bar-width", `${paidRatio}%`);
+                setText("reservation-count", stats.nombreReservations);
+                setText("pending-payments", stats.nombrePaiementsEnAttente);
+                setText("arrivals-today", stats.nombreArriveesDuJour);
+                setText("departures-today", stats.nombreDepartsDuJour);
+                setText("arrivals-summary", stats.nombreArriveesDuJour);
+                setText("departures-summary", stats.nombreDepartsDuJour);
+                setText("reservations-today", stats.nombreReservationsDuJour);
+                setText("stats-updated-at", new Date().toLocaleTimeString("fr-FR"));
+            } catch (error) {
+                console.error("Impossible d’actualiser les statistiques du tableau de bord.", error);
+            }
+        };
+
+        window.setInterval(refresh, Math.max(30, Number(root.dataset.refreshSeconds) || 60) * 1000);
+    })();
+    </script>
+</section>

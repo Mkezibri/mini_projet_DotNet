@@ -39,6 +39,7 @@ namespace HotelReservation.BackOffice
             await host.StartAsync();
             try
             {
+                await DatabaseConnection.InitializeAsync();
                 await Task.Run(SeedData.Initialiser);
             }
             catch (Exception ex)

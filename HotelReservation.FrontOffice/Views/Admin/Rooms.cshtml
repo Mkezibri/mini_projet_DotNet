@@ -1,0 +1,63 @@
+@model AdminRoomsViewModel
+@using System.Globalization
+@{ ViewData["Title"] = "Gestion des chambres"; }
+<section class="admin-page">
+    <div class="dashboard-heading">
+        <div>
+            <p class="eyebrow">LARITA · ADMINISTRATION</p>
+            <h1>Gestion des chambres</h1>
+            <p class="muted-copy">Les disponibilités d’occupation sont calculées à partir des réservations actives.</p>
+        </div>
+        <a class="btn-outline-gold" asp-action="Dashboard">Retour au tableau de bord</a>
+    </div>
+
+    <section class="admin-panel admin-create-room">
+        <p class="eyebrow">NOUVELLE CHAMBRE</p>
+        <h2>Ajouter une chambre</h2>
+        <form asp-action="CreateRoom" method="post" class="admin-room-form">
+            <div><label for="new-numero">Code de chambre</label><input id="new-numero" name="Numero" maxlength="20" required /></div>
+            <div><label for="new-type">Type</label><input id="new-type" name="Type" maxlength="100" required placeholder="Suite Junior" /></div>
+            <div><label for="new-etage">Étage</label><input id="new-etage" name="Etage" type="number" min="0" max="100" value="0" required /></div>
+            <div><label for="new-capacite">Personnes</label><input id="new-capacite" name="Capacite" type="number" min="1" max="20" value="2" required /></div>
+            <div><label for="new-price">Prix par nuit (€)</label><input id="new-price" name="PrixParNuit" type="number" min="1" max="100000" step="0.01" required /></div>
+            <div class="admin-room-description"><label for="new-description">Description</label><textarea id="new-description" name="Description" maxlength="1000" rows="2"></textarea></div>
+            <div class="admin-room-description"><label for="new-equipements">Caractéristiques et équipements</label><textarea id="new-equipements" name="Equipements" maxlength="1000" rows="2" placeholder="Wi-Fi, balcon, minibar…"></textarea></div>
+            <button type="submit" class="btn-gold">Ajouter la chambre</button>
+        </form>
+    </section>
+
+    <div class="reservation-heading admin-room-heading">
+        <div><p class="eyebrow">INVENTAIRE</p><h2>@Model.Chambres.Count chambre(s)</h2></div>
+        <p class="muted-copy">L’occupation est automatique. Une chambre avec des réservations passées ne peut pas être supprimée.</p>
+    </div>
+
+    <div class="admin-room-list">
+        @foreach (var room in Model.Chambres)
+        {
+            <article class="admin-room-card">
+                <div class="admin-room-card-heading">
+                    <div><span class="reservation-reference">CHAMBRE @room.Numero</span><h3>@room.Type</h3></div>
+                    <span class="status-pill @(room.Statut == "Occupee" ? "status-occupied" : room.Statut == "Maintenance" ? "status-cancelled" : "")">@((room.Statut == "Occupee") ? "Occupée" : room.Statut)</span>
+                </div>
+                <form asp-action="UpdateRoom" method="post" class="admin-room-form">
+                    <input type="hidden" name="IdChambre" value="@room.IdChambre" />
+                    <div><label for="number-@room.IdChambre">Code de chambre</label><input id="number-@room.IdChambre" name="Numero" value="@room.Numero" maxlength="20" required /></div>
+                    <div><label for="type-@room.IdChambre">Type</label><input id="type-@room.IdChambre" name="Type" value="@room.Type" maxlength="100" required /></div>
+                    <div><label for="floor-@room.IdChambre">Étage</label><input id="floor-@room.IdChambre" name="Etage" type="number" min="0" max="100" value="@room.Etage" required /></div>
+                    <div><label for="capacity-@room.IdChambre">Personnes</label><input id="capacity-@room.IdChambre" name="Capacite" type="number" min="1" max="20" value="@room.Capacite" required /></div>
+                    <div><label for="price-@room.IdChambre">Prix par nuit (€)</label><input id="price-@room.IdChambre" name="PrixParNuit" type="number" min="1" max="100000" step="0.01" value="@room.PrixParNuit.ToString("0.00", CultureInfo.InvariantCulture)" required /></div>
+                    <div><label for="maintenance-@room.IdChambre">État opérationnel</label><select id="maintenance-@room.IdChambre" name="EnMaintenance"><option value="false" selected="@(!room.EnMaintenance)">En service</option><option value="true" selected="@room.EnMaintenance">Maintenance</option></select></div>
+                    <div class="admin-room-description"><label for="description-@room.IdChambre">Description</label><textarea id="description-@room.IdChambre" name="Description" maxlength="1000" rows="2">@room.Description</textarea></div>
+                    <div class="admin-room-description"><label for="amenities-@room.IdChambre">Caractéristiques et équipements</label><textarea id="amenities-@room.IdChambre" name="Equipements" maxlength="1000" rows="2">@room.Equipements</textarea></div>
+                    <div class="admin-room-actions">
+                        <button type="submit" class="btn-gold">Enregistrer</button>
+                    </div>
+                </form>
+                <form asp-action="DeleteRoom" method="post" class="admin-delete-form" onsubmit="return confirm('Supprimer cette chambre ?')">
+                    <input type="hidden" name="id" value="@room.IdChambre" />
+                    <button class="btn-delete" type="submit">Supprimer la chambre</button>
+                </form>
+            </article>
+        }
+    </div>
+</section>

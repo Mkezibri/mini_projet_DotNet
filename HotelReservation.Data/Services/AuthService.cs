@@ -20,12 +20,15 @@ namespace HotelReservation.Data.Services
                 SELECT U.*, E.IdEmploye,
                        E.Matricule, E.Poste,
                        C.IdClient, C.Adresse,
-                       C.DateInscription
+                       C.DateInscription,
+                       A.IdEmploye AS IdAdministrateur
                 FROM Utilisateur U
                 LEFT JOIN Employe E
                     ON U.IdUtilisateur = E.IdUtilisateur
                 LEFT JOIN Client C
                     ON U.IdUtilisateur = C.IdUtilisateur
+                LEFT JOIN Administrateur A
+                    ON E.IdEmploye = A.IdEmploye
                 WHERE U.Email = @Email";
 
             using var commande =
@@ -51,6 +54,13 @@ namespace HotelReservation.Data.Services
 
             Role role = Enum.Parse<Role>(
                 reader["Role"].ToString()!);
+            if (role == Role.Administrateur
+                && (!AdminAccountService.IsAdminEmail(email)
+                    || reader["IdEmploye"] == DBNull.Value
+                    || reader["IdAdministrateur"] == DBNull.Value))
+            {
+                return null;
+            }
 
             Utilisateur utilisateur;
 

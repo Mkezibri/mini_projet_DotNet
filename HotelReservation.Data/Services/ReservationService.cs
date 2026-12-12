@@ -241,20 +241,26 @@ namespace HotelReservation.Data.Services
             connexion.Open();
 
             string sql = @"
-                SELECT IdReservation,
-                       IdClient,
-                       IdEmploye,
-                       IdChambre,
-                       DateReservation,
-                       DateArrivee,
-                       DateDepart,
-                       NombrePersonnes,
-                       Statut,
-                       MontantTotal
-                FROM Reservation
+                SELECT R.IdReservation,
+                       R.IdClient,
+                       R.IdEmploye,
+                       R.IdChambre,
+                       R.DateReservation,
+                       R.DateArrivee,
+                       R.DateDepart,
+                       R.NombrePersonnes,
+                       R.Statut,
+                       R.MontantTotal,
+                       R.PrixParNuit,
+                       R.MontantPenalite,
+                       C.Numero,
+                       T.Nom
+                FROM dbo.Reservation R
+                LEFT JOIN dbo.Chambre C ON C.IdChambre = R.IdChambre
+                LEFT JOIN dbo.TypeChambre T ON T.IdType = C.IdType
                 WHERE @IdClient IS NULL
-                   OR IdClient = @IdClient
-                ORDER BY DateReservation DESC";
+                   OR R.IdClient = @IdClient
+                ORDER BY R.DateReservation DESC";
 
             using var cmd =
                 new SqlCommand(sql, connexion);
@@ -301,7 +307,21 @@ namespace HotelReservation.Data.Services
                             reader["Statut"].ToString()!),
 
                         MontantTotal = Convert.ToDecimal(
-                            reader["MontantTotal"])
+                            reader["MontantTotal"]),
+
+                        PrixParNuit = Convert.ToDecimal(
+                            reader["PrixParNuit"]),
+
+                        MontantPenalite = Convert.ToDecimal(
+                            reader["MontantPenalite"]),
+
+                        NumeroChambre = reader["Numero"] == DBNull.Value
+                            ? ""
+                            : reader["Numero"].ToString()!,
+
+                        TypeChambre = reader["Nom"] == DBNull.Value
+                            ? ""
+                            : reader["Nom"].ToString()!
                     };
 
                 reservations.Add(reservation);

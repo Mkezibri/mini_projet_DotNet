@@ -1,3 +1,43 @@
 @model BookingViewModel
-@{ ViewData["Title"] = "Réserver"; }
-<h1>Confirmer ma réservation</h1>@if(Model.Room is not null){<div class="card mb-3"><div class="card-body"><h4>@Model.Room.Type - chambre @Model.Room.Numero</h4><p>@Model.Room.Description · @Model.Room.PrixParNuit.ToString("0.00") € / nuit</p></div></div>}<form asp-action="Create" method="post" class="row g-3 col-lg-8"><div asp-validation-summary="ModelOnly" class="text-danger"></div><input asp-for="IdChambre" type="hidden" /><div class="col-md-6"><label asp-for="Arrival" class="form-label">Arrivée</label><input asp-for="Arrival" class="form-control" /></div><div class="col-md-6"><label asp-for="Departure" class="form-label">Départ</label><input asp-for="Departure" class="form-control" /></div><div class="col-md-6"><label asp-for="People" class="form-label">Nombre de personnes</label><input asp-for="People" class="form-control" /></div><div><button class="btn btn-success">Confirmer la réservation</button></div></form>
+@{
+    ViewData["Title"] = "Confirmer le séjour";
+}
+
+<section class="booking-shell">
+    <p class="eyebrow">DERNIÈRE ÉTAPE</p>
+    <h1>Votre séjour à Larita</h1>
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    @if (Model.Room is not null)
+    {
+        <div class="booking-summary">
+            <img src="@Model.Room.PhotoUrl" alt="@Model.Room.Type" />
+            <div class="booking-summary-copy">
+                <p class="eyebrow">CHAMBRE @Model.Room.Numero · ÉTAGE @Model.Room.Etage</p>
+                <h2>@Model.Room.Type</h2>
+                <p>@Model.Room.Description</p>
+                <p>Arrivée : <strong>@Model.Arrival.ToString("dd/MM/yyyy")</strong> · Départ : <strong>@Model.Departure.ToString("dd/MM/yyyy")</strong></p>
+                <p>@Model.People voyageur@(Model.People > 1 ? "s" : "") · @Model.Nights nuit@(Model.Nights > 1 ? "s" : "") · @Model.Room.PrixParNuit.ToString("0.00") € / nuit</p>
+                <div class="booking-quote"><span>Total à régler</span><strong>@Model.TotalPrice.ToString("0.00") €</strong></div>
+            </div>
+        </div>
+    }
+
+    @if (Model.IsAvailable && Model.Room is not null)
+    {
+        <form asp-action="Create" method="post" class="booking-form">
+            <input asp-for="IdChambre" type="hidden" />
+            <input asp-for="Arrival" type="hidden" />
+            <input asp-for="Departure" type="hidden" />
+            <input asp-for="People" type="hidden" />
+            <p class="policy-note">Le montant final est calculé selon les dates et le tarif affichés ci-dessus. La chambre est revérifiée au moment de la confirmation.</p>
+            <div class="d-flex flex-wrap gap-3 mt-4">
+                <a class="btn-outline-gold" asp-controller="Rooms" asp-action="Details" asp-route-id="@Model.IdChambre" asp-route-arrival="@Model.Arrival.ToString("yyyy-MM-dd")" asp-route-departure="@Model.Departure.ToString("yyyy-MM-dd")" asp-route-people="@Model.People">Modifier mon séjour</a>
+                <button class="btn btn-gold">Confirmer et poursuivre</button>
+            </div>
+        </form>
+    }
+    else
+    {
+        <a class="btn-outline-gold" asp-controller="Home" asp-action="Index" asp-fragment="rooms">Retour aux chambres</a>
+    }
+</section>

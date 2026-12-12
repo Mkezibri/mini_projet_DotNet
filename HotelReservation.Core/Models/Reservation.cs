@@ -20,6 +20,10 @@ namespace HotelReservation.Core.Models
             = StatutReservation.EnAttentePaiement;
 
         public decimal MontantTotal { get; set; }
+        public decimal PrixParNuit { get; set; }
+        public decimal MontantPenalite { get; set; }
+        public string NumeroChambre { get; set; } = "";
+        public string TypeChambre { get; set; } = "";
 
         public decimal CalculerMontant(decimal prixParNuit)
         {

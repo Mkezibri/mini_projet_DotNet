@@ -1,3 +1,95 @@
 @model IReadOnlyList<Reservation>
-@{ ViewData["Title"] = "Mon espace"; }
-<div class="d-flex justify-content-between align-items-center"><h1>Mon espace client</h1><a asp-action="Profile" class="btn btn-outline-primary">Mon profil</a></div><div class="row g-3 my-3"><div class="col-md-4"><div class="stat"><strong>Réservations</strong><div class="fs-3">@Model.Count</div></div></div><div class="col-md-4"><div class="stat"><strong>Confirmées</strong><div class="fs-3">@Model.Count(r => r.Statut == HotelReservation.Core.Enums.StatutReservation.Confirmee)</div></div></div><div class="col-md-4"><div class="stat"><strong>Total</strong><div class="fs-3">@Model.Sum(r => r.MontantTotal).ToString("0.00") €</div></div></div></div><h2>Mes réservations</h2>@if (Model.Count == 0){<p>Aucune réservation.</p>}else{<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Chambre</th><th>Arrivée</th><th>Départ</th><th>Montant</th><th>Statut</th><th></th></tr></thead><tbody>@foreach(var reservation in Model){<tr><td>@reservation.IdChambre</td><td>@reservation.DateArrivee.ToString("dd/MM/yyyy")</td><td>@reservation.DateDepart.ToString("dd/MM/yyyy")</td><td>@reservation.MontantTotal.ToString("0.00") €</td><td>@reservation.Statut</td><td><a asp-controller="Booking" asp-action="Edit" asp-route-id="@reservation.IdReservation" class="btn btn-sm btn-outline-primary">Modifier</a></td></tr>}</tbody></table></div>}
+@{
+    ViewData["Title"] = "Mon espace";
+    int freeCancellationHours = (int)ViewData["FreeCancellationHours"]!;
+    int activeCount = Model.Count(reservation => reservation.Statut is not HotelReservation.Core.Enums.StatutReservation.Annulee and not HotelReservation.Core.Enums.StatutReservation.Terminee);
+    decimal activeTotal = Model.Where(reservation => reservation.Statut is not HotelReservation.Core.Enums.StatutReservation.Annulee and not HotelReservation.Core.Enums.StatutReservation.Terminee).Sum(reservation => reservation.MontantTotal);
+}
+
+<div class="dashboard-heading">
+    <div>
+        <p class="eyebrow">BIENVENUE DANS VOTRE ESPACE</p>
+        <h1>Mes séjours</h1>
+    </div>
+    <a class="btn-outline-gold" asp-controller="Dashboard" asp-action="Profile">Mon profil</a>
+</div>
+
+<div class="dashboard-stats">
+    <div class="stat-card"><span>Réservations</span><strong>@activeCount</strong></div>
+    <div class="stat-card"><span>Confirmées</span><strong>@Model.Count(reservation => reservation.Statut == HotelReservation.Core.Enums.StatutReservation.Confirmee)</strong></div>
+    <div class="stat-card"><span>Montant des séjours actifs</span><strong>@activeTotal.ToString("0.00") €</strong></div>
+</div>
+
+<div class="reservation-heading">
+    <div><p class="eyebrow">VOTRE HISTORIQUE</p><h2>Réservations & détails</h2></div>
+    <a class="room-link" asp-controller="Home" asp-action="Index" asp-fragment="rooms">Découvrir les chambres →</a>
+</div>
+<p class="policy-note mb-4">Modification et annulation sans frais plus de @freeCancellationHours heures avant l’arrivée. À @freeCancellationHours heures ou moins, l’annulation reste possible avec une pénalité égale au prix de la première nuit; la modification n’est plus possible.</p>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-reservations">
+        <h3>Votre prochain séjour vous attend.</h3>
+        <p>Parcourez notre collection de chambres et suites pour trouver l’espace qui vous ressemble.</p>
+        <a class="btn btn-gold" asp-controller="Home" asp-action="Index" asp-fragment="rooms">Voir les chambres</a>
+    </div>
+}
+else
+{
+    <div class="reservation-list">
+        @foreach (Reservation reservation in Model)
+        {
+            bool isActive = reservation.Statut is not HotelReservation.Core.Enums.StatutReservation.Annulee and not HotelReservation.Core.Enums.StatutReservation.Terminee;
+            bool canModify = isActive && ReservationPolicy.IsModificationAllowed(reservation.DateArrivee, DateTime.Now);
+            bool canCancel = isActive && reservation.DateArrivee.Date > DateTime.Today;
+            string statusLabel = reservation.Statut switch
+            {
+                HotelReservation.Core.Enums.StatutReservation.EnAttentePaiement => "En attente de paiement",
+                HotelReservation.Core.Enums.StatutReservation.Confirmee => "Confirmée",
+                HotelReservation.Core.Enums.StatutReservation.Annulee => "Annulée",
+                HotelReservation.Core.Enums.StatutReservation.Terminee => "Terminée",
+                _ => reservation.Statut.ToString()
+            };
+            <article class="reservation-card">
+                <div class="reservation-card-top">
+                    <div>
+                        <span class="reservation-reference">RÉSERVATION #@reservation.IdReservation · CHAMBRE @reservation.NumeroChambre</span>
+                        <h3>@(string.IsNullOrWhiteSpace(reservation.TypeChambre) ? $"Chambre {reservation.IdChambre}" : reservation.TypeChambre)</h3>
+                    </div>
+                    <span class="status-pill @(reservation.Statut == HotelReservation.Core.Enums.StatutReservation.Annulee ? "status-cancelled" : "")">@statusLabel</span>
+                </div>
+                <div class="reservation-details">
+                    <div><span>Arrivée</span><strong>@reservation.DateArrivee.ToString("dd MMM yyyy")</strong></div>
+                    <div><span>Départ</span><strong>@reservation.DateDepart.ToString("dd MMM yyyy")</strong></div>
+                    <div><span>Voyageurs</span><strong>@reservation.NombrePersonnes @(reservation.NombrePersonnes == 1 ? "personne" : "personnes")</strong></div>
+                    <div><span>Prix du séjour</span><strong>@reservation.MontantTotal.ToString("0.00") €</strong></div>
+                    <div><span>Tarif par nuit</span><strong>@reservation.PrixParNuit.ToString("0.00") €</strong></div>
+                    <div><span>Réservée le</span><strong>@reservation.DateReservation.ToString("dd MMM yyyy")</strong></div>
+                    @if (reservation.MontantPenalite > 0)
+                    {
+                        <div><span>Pénalité d’annulation</span><strong>@reservation.MontantPenalite.ToString("0.00") €</strong></div>
+                    }
+                </div>
+                @if (canModify || canCancel)
+                {
+                    <div class="reservation-actions">
+                        @if (canModify)
+                        {
+                            <a class="btn btn-outline-dark" asp-controller="Booking" asp-action="Edit" asp-route-id="@reservation.IdReservation">Modifier dates & voyageurs</a>
+                        }
+                        @if (canCancel)
+                        {
+                            <form asp-controller="Booking" asp-action="Cancel" asp-route-id="@reservation.IdReservation" method="post" onsubmit="return confirm('Confirmer l’annulation de cette réservation ?')">
+                                <button class="btn btn-outline-danger">@(canModify ? "Annuler la réservation" : $"Annuler avec pénalité · {reservation.PrixParNuit:0.00} €")</button>
+                            </form>
+                        }
+                    </div>
+                }
+                else if (reservation.Statut == HotelReservation.Core.Enums.StatutReservation.Annulee)
+                {
+                    <p class="policy-inline mb-0">Cette réservation a été annulée.</p>
+                }
+            </article>
+        }
+    </div>
+}
