@@ -63,4 +63,23 @@ public sealed class AlertService : IAlertService
         }
         return alertes;
     }
+
+    public async Task MarquerLueAsync(int idAlerte, CancellationToken cancellationToken = default)
+    {
+        await using SqlConnection connection = DatabaseConnection.GetConnection();
+        await connection.OpenAsync(cancellationToken);
+        await TransversalSchema.EnsureCreatedAsync(connection, cancellationToken);
+        await using SqlCommand command = new("UPDATE dbo.Alerte SET EstLue=1 WHERE IdAlerte=@Id", connection);
+        command.Parameters.Add("@Id", SqlDbType.Int).Value = idAlerte;
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    public async Task MarquerToutesLuesAsync(CancellationToken cancellationToken = default)
+    {
+        await using SqlConnection connection = DatabaseConnection.GetConnection();
+        await connection.OpenAsync(cancellationToken);
+        await TransversalSchema.EnsureCreatedAsync(connection, cancellationToken);
+        await using SqlCommand command = new("UPDATE dbo.Alerte SET EstLue=1 WHERE EstLue=0", connection);
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
 }

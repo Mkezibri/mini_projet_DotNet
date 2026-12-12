@@ -13,6 +13,49 @@ public sealed class ClientReservationService
         return await Task.Run(() => new ReservationService(client).GetByClient(client.IdClient), cancellationToken);
     }
 
+    public async Task<Reservation?> GetByIdAsync(int idReservation, CancellationToken cancellationToken = default)
+    {
+        if (idReservation <= 0)
+            return null;
+
+        const string sql = """
+            SELECT TOP 1 R.IdReservation, R.IdClient, R.IdEmploye, R.IdChambre,
+                   R.DateReservation, R.DateArrivee, R.DateDepart, R.NombrePersonnes,
+                   R.Statut, R.MontantTotal, R.PrixParNuit, R.MontantPenalite,
+                   C.Numero, T.Nom
+            FROM dbo.Reservation R
+            LEFT JOIN dbo.Chambre C ON C.IdChambre = R.IdChambre
+            LEFT JOIN dbo.TypeChambre T ON T.IdType = C.IdType
+            WHERE R.IdReservation = @Id;
+            """;
+
+        await using SqlConnection connection = DatabaseConnection.GetConnection();
+        await connection.OpenAsync(cancellationToken);
+        await using SqlCommand command = new(sql, connection);
+        command.Parameters.Add("@Id", SqlDbType.Int).Value = idReservation;
+        await using SqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken))
+            return null;
+
+        return new Reservation
+        {
+            IdReservation = reader.GetInt32(0),
+            IdClient = reader.GetInt32(1),
+            IdEmploye = reader.IsDBNull(2) ? null : reader.GetInt32(2),
+            IdChambre = reader.GetInt32(3),
+            DateReservation = reader.GetDateTime(4),
+            DateArrivee = reader.GetDateTime(5),
+            DateDepart = reader.GetDateTime(6),
+            NombrePersonnes = reader.GetInt32(7),
+            Statut = Enum.Parse<StatutReservation>(reader.GetString(8)),
+            MontantTotal = reader.GetDecimal(9),
+            PrixParNuit = reader.GetDecimal(10),
+            MontantPenalite = reader.GetDecimal(11),
+            NumeroChambre = reader.IsDBNull(12) ? "" : reader.GetString(12),
+            TypeChambre = reader.IsDBNull(13) ? "" : reader.GetString(13)
+        };
+    }
+
     public async Task<Reservation> CreateAsync(Client client, int idChambre, DateTime arrival, DateTime departure, int people, CancellationToken cancellationToken = default)
     {
         ValidateStay(arrival, departure);

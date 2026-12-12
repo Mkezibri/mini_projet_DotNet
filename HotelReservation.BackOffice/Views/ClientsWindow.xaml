@@ -1,35 +1,207 @@
 <Window x:Class="HotelReservation.BackOffice.Views.ClientsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Gestion des clients" Height="650" Width="1050"
-        WindowStartupLocation="CenterOwner" Background="#F1F5F9">
-    <Grid Margin="25">
+        Title="Gestion des Clients"
+        Height="700"
+        Width="1300"
+        WindowStartupLocation="CenterOwner"
+        Background="#f8f9fa"
+        FontFamily="Segoe UI">
+
+    <Grid Margin="40">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <TextBlock Text="Gestion des clients" FontSize="28" FontWeight="Bold" Foreground="#1E293B" Margin="0,0,0,20"/>
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15">
-            <TextBlock Text="Recherche" VerticalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBox x:Name="TxtRecherche" Width="300" Height="32" TextChanged="Recherche_TextChanged"/>
-            <Button Content="Actualiser" Width="110" Height="32" Margin="12,0,0,0" Click="Actualiser_Click"/>
+
+        <!-- Header -->
+        <StackPanel Margin="0,0,0,30">
+            <TextBlock Text="Gestion des Clients"
+                       FontSize="32"
+                       FontWeight="SemiBold"
+                       Foreground="#1a1a2e"/>
+            <TextBlock Text="Gérez la base de données clients de l'hôtel"
+                       FontSize="14"
+                       Foreground="#6b7280"
+                       Margin="0,5,0,0"/>
         </StackPanel>
-        <DataGrid x:Name="GridClients" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" SelectionChanged="SelectionChanged">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Id" Binding="{Binding IdClient}"/>
-                <DataGridTextColumn Header="Nom" Binding="{Binding Nom}"/>
-                <DataGridTextColumn Header="Prénom" Binding="{Binding Prenom}"/>
-                <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="*"/>
-                <DataGridTextColumn Header="Téléphone" Binding="{Binding Telephone}"/>
-                <DataGridTextColumn Header="Adresse" Binding="{Binding Adresse}" Width="*"/>
-                <DataGridTextColumn Header="Inscription" Binding="{Binding DateInscription, StringFormat=d}"/>
-            </DataGrid.Columns>
-        </DataGrid>
-        <DockPanel Grid.Row="3" Margin="0,15,0,0">
-            <TextBlock x:Name="TxtMessage" Foreground="#B91C1C" VerticalAlignment="Center"/>
-            <Button x:Name="BtnSupprimer" Content="Supprimer le client" Width="160" Height="35" HorizontalAlignment="Right" IsEnabled="False" Click="Supprimer_Click"/>
-        </DockPanel>
+
+        <!-- Barre de recherche -->
+        <Border Grid.Row="1"
+                Background="White"
+                CornerRadius="12"
+                Padding="25"
+                Margin="0,0,0,25"
+                Effect="{StaticResource CardShadow}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Text="🔍 Recherche :"
+                           VerticalAlignment="Center"
+                           Margin="0,0,15,0"
+                           FontWeight="SemiBold"
+                           Foreground="#374151"
+                           FontSize="13"/>
+
+                <TextBox x:Name="TxtRecherche"
+                         Grid.Column="1"
+                         Height="45"
+                         BorderBrush="#e5e7eb"
+                         BorderThickness="1"
+                         Background="#f9fafb"
+                         Padding="15,12"
+                         FontSize="14"
+                         TextChanged="Recherche_TextChanged">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox">
+                            <Style.Triggers>
+                                <Trigger Property="IsFocused" Value="True">
+                                    <Setter Property="BorderBrush" Value="#b89363"/>
+                                    <Setter Property="Background" Value="White"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+
+                <Button Content="🔄 Actualiser"
+                        Grid.Column="2"
+                        Width="130"
+                        Height="45"
+                        Margin="15,0,0,0"
+                        Background="White"
+                        Foreground="#374151"
+                        BorderBrush="#e5e7eb"
+                        BorderThickness="1"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Cursor="Hand"
+                        Click="Actualiser_Click">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="8"
+                                                Padding="15,12">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#f3f4f6"/>
+                                    <Setter Property="BorderBrush" Value="#d1d5db"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- DataGrid des clients et bouton de suppression -->
+        <Grid Grid.Row="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- DataGrid -->
+            <Border Background="White"
+                    CornerRadius="12"
+                    Padding="20"
+                    Effect="{StaticResource CardShadow}">
+                <DataGrid x:Name="GridClients"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          SelectionChanged="SelectionChanged"
+                          Background="Transparent"
+                          BorderThickness="0"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="#f3f4f6"
+                          HeadersVisibility="Column"
+                          AlternatingRowBackground="#f9fafb">
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="Foreground" Value="#374151"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="FontSize" Value="13"/>
+                            <Setter Property="Padding" Value="12,10"/>
+                            <Setter Property="BorderBrush" Value="Transparent"/>
+                            <Setter Property="BorderThickness" Value="0"/>
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Id" Binding="{Binding IdClient}" Width="70"/>
+                        <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="130"/>
+                        <DataGridTextColumn Header="Prénom" Binding="{Binding Prenom}" Width="130"/>
+                        <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="*"/>
+                        <DataGridTextColumn Header="Téléphone" Binding="{Binding Telephone}" Width="130"/>
+                        <DataGridTextColumn Header="Adresse" Binding="{Binding Adresse}" Width="*"/>
+                        <DataGridTextColumn Header="Inscription" Binding="{Binding DateInscription, StringFormat=d}" Width="120"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- Bouton de suppression -->
+            <StackPanel Grid.Row="1"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Margin="0,20,0,0">
+                <TextBlock x:Name="TxtMessage"
+                           Foreground="#e63946"
+                           VerticalAlignment="Center"
+                           FontSize="13"
+                           Margin="0,0,20,0"/>
+                <Button x:Name="BtnSupprimer"
+                        Content="🗑️ Supprimer le client"
+                        Width="180"
+                        Height="45"
+                        IsEnabled="False"
+                        Background="#e63946"
+                        Foreground="White"
+                        BorderBrush="#e63946"
+                        BorderThickness="0"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Cursor="Hand"
+                        Click="Supprimer_Click">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="8"
+                                                Padding="15,12">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#c53030"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </StackPanel>
+        </Grid>
     </Grid>
+
 </Window>

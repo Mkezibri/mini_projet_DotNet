@@ -1,0 +1,26 @@
+<Window x:Class="HotelReservation.BackOffice.Views.ModifyStatutDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Modifier le Statut" Height="200" Width="350"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Nouveau Statut :" Grid.Row="0" Margin="0,0,0,10"/>
+        <ComboBox x:Name="CmbStatut" Grid.Row="1" Height="30" Margin="0,0,0,20">
+            <ComboBoxItem Content="En Attente" Tag="EnAttente"/>
+            <ComboBoxItem Content="Partiellement Payé" Tag="PartiellementPaye"/>
+            <ComboBoxItem Content="Payé" Tag="Paye"/>
+            <ComboBoxItem Content="Remboursé" Tag="Rembourse"/>
+        </ComboBox>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Grid.Row="2">
+            <Button Content="Annuler" Width="80" Height="30" Margin="0,0,10,0" Click="Annuler_Click"/>
+            <Button Content="Valider" Width="80" Height="30" Click="Valider_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

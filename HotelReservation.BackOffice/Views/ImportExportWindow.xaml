@@ -1,0 +1,127 @@
+<Window x:Class="HotelReservation.BackOffice.Views.ImportExportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Import / Export"
+        Height="550"
+        Width="700"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#f5f2ed"
+        FontFamily="Segoe UI">
+    <Grid Margin="25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <TextBlock Text="Importation et Exportation de Données"
+                   FontSize="24"
+                   FontWeight="SemiBold"
+                   Foreground="#292521"
+                   Margin="0,0,0,20"/>
+
+        <!-- Export Section -->
+        <Border Grid.Row="1"
+                Style="{StaticResource CardBorder}"
+                Margin="0,0,0,20">
+            <StackPanel>
+                <TextBlock Text="EXPORTER"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Foreground="#292521"
+                           Margin="0,0,0,15"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <Button Content="Clients (Excel)"
+                            Width="130"
+                            Height="40"
+                            Margin="0,0,10,0"
+                            Style="{StaticResource ButtonOutlineGold}"
+                            Click="ExportClientsExcel_Click"/>
+                    <Button Content="Clients (CSV)"
+                            Width="130"
+                            Height="40"
+                            Style="{StaticResource ButtonOutlineDark}"
+                            Click="ExportClientsCsv_Click"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <Button Content="Chambres (Excel)"
+                            Width="130"
+                            Height="40"
+                            Margin="0,0,10,0"
+                            Style="{StaticResource ButtonOutlineGold}"
+                            Click="ExportChambresExcel_Click"/>
+                    <Button Content="Chambres (CSV)"
+                            Width="130"
+                            Height="40"
+                            Style="{StaticResource ButtonOutlineDark}"
+                            Click="ExportChambresCsv_Click"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="Réservations (Excel)"
+                            Width="130"
+                            Height="40"
+                            Margin="0,0,10,0"
+                            Style="{StaticResource ButtonOutlineGold}"
+                            Click="ExportReservationsExcel_Click"/>
+                    <Button Content="Réservations (CSV)"
+                            Width="130"
+                            Height="40"
+                            Style="{StaticResource ButtonOutlineDark}"
+                            Click="ExportReservationsCsv_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Import Section -->
+        <Border Grid.Row="2"
+                Style="{StaticResource CardBorder}"
+                Margin="0,0,0,20">
+            <StackPanel>
+                <TextBlock Text="IMPORTER"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Foreground="#292521"
+                           Margin="0,0,0,15"/>
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="Importer Clients (CSV)"
+                            Width="180"
+                            Height="40"
+                            Margin="0,0,10,0"
+                            Style="{StaticResource ButtonGold}"
+                            Click="ImportClientsCsv_Click"/>
+                    <Button Content="Importer Chambres (CSV)"
+                            Width="180"
+                            Height="40"
+                            Style="{StaticResource ButtonGold}"
+                            Click="ImportChambresCsv_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Actions -->
+        <StackPanel Orientation="Horizontal" Grid.Row="3" Margin="0,0,0,15">
+            <Button Content="Ouvrir dossier Exports"
+                    Width="180"
+                    Height="40"
+                    Style="{StaticResource ButtonOutlineDark}"
+                    Click="OpenExports_Click"/>
+            <Button Content="Fermer"
+                    Width="100"
+                    Height="40"
+                    Margin="10,0,0,0"
+                    Style="{StaticResource ButtonDanger}"
+                    Click="Fermer_Click"/>
+        </StackPanel>
+
+        <!-- Status -->
+        <TextBlock x:Name="TxtStatus"
+                   Grid.Row="4"
+                   Foreground="#77716a"
+                   TextWrapping="Wrap"
+                   VerticalAlignment="Top"/>
+    </Grid>
+</Window>

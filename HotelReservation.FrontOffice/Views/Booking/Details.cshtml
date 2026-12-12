@@ -1,0 +1,90 @@
+@model ReservationDetailsViewModel
+@{
+    ViewData["Title"] = "Détails de réservation";
+    bool canCancel = Model.Statut != "Annulee" && Model.Statut != "Terminee" && Model.DateArrivee.Date > DateTime.Today;
+    bool canModify = Model.Statut != "Annulee" && Model.Statut != "Terminee" && (Model.DateArrivee - DateTime.Now).TotalHours > 48;
+}
+
+<div class="reservation-details-page">
+    <a class="back-link" asp-controller="Dashboard" asp-action="Index">← Retour à mes réservations</a>
+
+    <div class="details-header">
+        <div>
+            <p class="eyebrow">RÉSERVATION @Model.Reference</p>
+            <h1>Détails de votre séjour</h1>
+        </div>
+        <span class="status-pill @(Model.Statut == "Annulee" ? "status-cancelled" : "")">@Model.Statut</span>
+    </div>
+
+    <section class="details-grid">
+        <div class="details-section">
+            <h2>Informations du séjour</h2>
+            <div class="detail-row">
+                <span>Chambre</span>
+                <strong>@Model.Chambre</strong>
+            </div>
+            <div class="detail-row">
+                <span>Type de chambre</span>
+                <strong>@Model.TypeChambre</strong>
+            </div>
+            <div class="detail-row">
+                <span>Date d'arrivée</span>
+                <strong>@Model.DateArrivee.ToString("dd MMM yyyy")</strong>
+            </div>
+            <div class="detail-row">
+                <span>Date de départ</span>
+                <strong>@Model.DateDepart.ToString("dd MMM yyyy")</strong>
+            </div>
+            <div class="detail-row">
+                <span>Nombre de nuits</span>
+                <strong>@Model.NombreNuits nuit@(Model.NombreNuits > 1 ? "s" : "")</strong>
+            </div>
+            <div class="detail-row">
+                <span>Nombre de personnes</span>
+                <strong>@Model.NombrePersonnes personne@(Model.NombrePersonnes > 1 ? "s" : "")</strong>
+            </div>
+            <div class="detail-row">
+                <span>Date de réservation</span>
+                <strong>@Model.DateReservation.ToString("dd MMM yyyy")</strong>
+            </div>
+        </div>
+
+        <div class="details-section">
+            <h2>Informations financières</h2>
+            <div class="detail-row">
+                <span>Prix par nuit</span>
+                <strong>@Model.PrixParNuit.ToString("0.00") €</strong>
+            </div>
+            <div class="detail-row">
+                <span>Prix total</span>
+                <strong>@Model.PrixTotal.ToString("0.00") €</strong>
+            </div>
+            <div class="detail-row">
+                <span>Montant payé</span>
+                <strong>@Model.MontantPaye.ToString("0.00") €</strong>
+            </div>
+            <div class="detail-row">
+                <span>Reste à payer</span>
+                <strong class="@(Model.ResteAPayer > 0 ? "text-danger" : "text-success")">@Model.ResteAPayer.ToString("0.00") €</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="details-actions">
+        @if (Model.ResteAPayer > 0 && Model.Statut == "EnAttentePaiement")
+        {
+            <a class="btn btn-gold" asp-controller="Payment" asp-action="Pay" asp-route-idReservation="@Model.IdReservation">Effectuer le paiement</a>
+        }
+        @if (canModify)
+        {
+            <a class="btn btn-outline-dark" asp-controller="Booking" asp-action="Edit" asp-route-id="@Model.IdReservation">Modifier la réservation</a>
+        }
+        @if (canCancel)
+        {
+            <form asp-controller="Booking" asp-action="Cancel" asp-route-id="@Model.IdReservation" method="post" onsubmit="return confirm('Confirmer l'annulation de cette réservation ?')">
+                <button class="btn btn-outline-danger">Annuler la réservation</button>
+            </form>
+        }
+        <a class="btn btn-outline-dark" asp-controller="Dashboard" asp-action="Index">Retour à mon espace</a>
+    </section>
+</div>

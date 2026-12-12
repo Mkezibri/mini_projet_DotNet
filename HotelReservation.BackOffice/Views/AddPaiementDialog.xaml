@@ -1,0 +1,46 @@
+<Window x:Class="HotelReservation.BackOffice.Views.AddPaiementDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ajouter un Paiement" Height="300" Width="400"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Référence Réservation :" Grid.Row="0" Margin="0,0,0,5"/>
+        <TextBox x:Name="TxtIdReservation" Grid.Row="1" Height="30" Margin="0,0,0,10"/>
+
+        <TextBlock Text="Date Paiement :" Grid.Row="2" Margin="0,0,0,5"/>
+        <DatePicker x:Name="DtpDatePaiement" Grid.Row="3" Height="30" Margin="0,0,0,10"/>
+
+        <TextBlock Text="Montant (€) :" Grid.Row="4" Margin="0,0,0,5"/>
+        <TextBox x:Name="TxtMontant" Grid.Row="5" Height="30" Margin="0,0,0,10"/>
+
+        <TextBlock Text="Mode Paiement :" Grid.Row="6" Margin="0,0,0,5"/>
+        <ComboBox x:Name="CmbModePaiement" Grid.Row="7" Height="30" Margin="0,0,0,10">
+            <ComboBoxItem Content="Espèces" Tag="Espece"/>
+            <ComboBoxItem Content="Carte Bancaire" Tag="CarteBancaire"/>
+            <ComboBoxItem Content="Virement Bancaire" Tag="VirementBancaire"/>
+            <ComboBoxItem Content="Chèque" Tag="Cheque"/>
+        </ComboBox>
+
+        <TextBlock Text="Statut :" Grid.Row="8" Margin="0,0,0,5"/>
+        <ComboBox x:Name="CmbStatut" Grid.Row="9" Height="30" Margin="0,0,0,10">
+            <ComboBoxItem Content="En Attente" Tag="EnAttente"/>
+            <ComboBoxItem Content="Payé" Tag="Paye"/>
+            <ComboBoxItem Content="Remboursé" Tag="Rembourse"/>
+        </ComboBox>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Grid.Row="10" Margin="0,10,0,0">
+            <Button Content="Annuler" Width="80" Height="30" Margin="0,0,10,0" Click="Annuler_Click"/>
+            <Button Content="Valider" Width="80" Height="30" Click="Valider_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

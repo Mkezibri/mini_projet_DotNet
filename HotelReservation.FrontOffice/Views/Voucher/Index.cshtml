@@ -1,0 +1,65 @@
+@model VoucherViewModel
+@{
+    ViewData["Title"] = "Bon de réservation";
+}
+
+<div class="confirmation-page">
+    <div class="confirmation-header">
+        <div class="confirmation-icon">✓</div>
+        <p class="eyebrow">BON DE RÉSERVATION</p>
+        <h1>Réservation @Model.Reference</h1>
+        <p>Présentez ce bon à votre arrivée à l'hôtel.</p>
+    </div>
+
+    <section class="confirmation-details" aria-labelledby="details-title">
+        <h2 id="details-title">Détails de la réservation</h2>
+        <div class="confirmation-card">
+            <div class="confirmation-row">
+                <span>Référence</span>
+                <strong>@Model.Reference</strong>
+            </div>
+            <div class="confirmation-row">
+                <span>Chambre</span>
+                <strong>@Model.Chambre</strong>
+            </div>
+            <div class="confirmation-row">
+                <span>Type</span>
+                <strong>@Model.TypeChambre</strong>
+            </div>
+            <div class="confirmation-row">
+                <span>Date d'arrivée</span>
+                <strong>@Model.DateArrivee.ToString("dd MMM yyyy")</strong>
+            </div>
+            <div class="confirmation-row">
+                <span>Date de départ</span>
+                <strong>@Model.DateDepart.ToString("dd MMM yyyy")</strong>
+            </div>
+            <div class="confirmation-row">
+                <span>Nombre de personnes</span>
+                <strong>@Model.NombrePersonnes</strong>
+            </div>
+            <div class="confirmation-row">
+                <span>Nombre de nuits</span>
+                <strong>@Model.NombreNuits</strong>
+            </div>
+            <div class="confirmation-row">
+                <span>Prix par nuit</span>
+                <strong>@Model.PrixParNuit.ToString("0.00") €</strong>
+            </div>
+            <div class="confirmation-row">
+                <span>Prix total</span>
+                <strong>@Model.PrixTotal.ToString("0.00") €</strong>
+            </div>
+            <div class="confirmation-row">
+                <span>Statut</span>
+                <strong>@Model.Statut</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="confirmation-actions">
+        <div class="action-buttons">
+            <a class="btn btn-outline-dark" asp-controller="Home" asp-action="Index">Retour à l'accueil</a>
+        </div>
+    </section>
+</div>

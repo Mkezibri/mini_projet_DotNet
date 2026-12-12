@@ -1,1 +1,409 @@
-<Window x:Class="HotelReservation.BackOffice.Views.ReservationsWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Réservations" Height="560" Width="1000" WindowStartupLocation="CenterOwner"><Grid Margin="20"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions><Button Content="Actualiser" Width="120" Height="35" HorizontalAlignment="Left" Click="Actualiser_Click"/><DataGrid x:Name="GridReservations" Grid.Row="1" Margin="0,15,0,0" AutoGenerateColumns="False" IsReadOnly="True"><DataGrid.Columns><DataGridTextColumn Header="N°" Binding="{Binding IdReservation}"/><DataGridTextColumn Header="Client" Binding="{Binding IdClient}"/><DataGridTextColumn Header="Chambre" Binding="{Binding IdChambre}"/><DataGridTextColumn Header="Arrivée" Binding="{Binding DateArrivee, StringFormat={}{0:dd/MM/yyyy}}"/><DataGridTextColumn Header="Départ" Binding="{Binding DateDepart, StringFormat={}{0:dd/MM/yyyy}}"/><DataGridTextColumn Header="Personnes" Binding="{Binding NombrePersonnes}"/><DataGridTextColumn Header="Montant" Binding="{Binding MontantTotal, StringFormat={}{0:0.00} €}"/><DataGridTextColumn Header="Statut" Binding="{Binding Statut}"/></DataGrid.Columns></DataGrid></Grid></Window>
+<Window x:Class="HotelReservation.BackOffice.Views.ReservationsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Gestion des Réservations"
+        Height="700"
+        Width="1300"
+        WindowStartupLocation="CenterOwner"
+        Background="#f8f9fa"
+        FontFamily="Segoe UI">
+
+    <Grid Margin="40">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Margin="0,0,0,30">
+            <TextBlock Text="Gestion des Réservations"
+                       FontSize="32"
+                       FontWeight="SemiBold"
+                       Foreground="#1a1a2e"/>
+            <TextBlock Text="Gérez toutes les réservations de l'hôtel"
+                       FontSize="14"
+                       Foreground="#6b7280"
+                       Margin="0,5,0,0"/>
+        </StackPanel>
+
+        <!-- Barre d'actions et filtres -->
+        <Border Grid.Row="1"
+                Background="White"
+                CornerRadius="12"
+                Padding="25"
+                Margin="0,0,0,25"
+                Effect="{StaticResource CardShadow}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Boutons d'action -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                    <Button Content="🔄 Actualiser"
+                            Width="130"
+                            Height="45"
+                            Margin="0,0,12,0"
+                            Background="White"
+                            Foreground="#374151"
+                            BorderBrush="#e5e7eb"
+                            BorderThickness="1"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Cursor="Hand"
+                            Click="Actualiser_Click">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="8"
+                                                    Padding="15,12">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#f3f4f6"/>
+                                        <Setter Property="BorderBrush" Value="#d1d5db"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="➕ Nouvelle Réservation"
+                            Width="180"
+                            Height="45"
+                            Margin="0,0,12,0"
+                            Background="#b89363"
+                            Foreground="White"
+                            BorderBrush="#b89363"
+                            BorderThickness="0"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Cursor="Hand"
+                            Click="Ajouter_Click">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="8"
+                                                    Padding="15,12">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#947346"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="✏️ Modifier"
+                            Width="120"
+                            Height="45"
+                            Margin="0,0,12,0"
+                            Background="White"
+                            Foreground="#374151"
+                            BorderBrush="#e5e7eb"
+                            BorderThickness="1"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Cursor="Hand"
+                            Click="Modifier_Click">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="8"
+                                                    Padding="15,12">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#f3f4f6"/>
+                                        <Setter Property="BorderBrush" Value="#d1d5db"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="✅ Confirmer"
+                            Width="120"
+                            Height="45"
+                            Margin="0,0,12,0"
+                            Background="White"
+                            Foreground="#059669"
+                            BorderBrush="#059669"
+                            BorderThickness="1"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Cursor="Hand"
+                            Click="Confirmer_Click">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="8"
+                                                    Padding="15,12">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#059669"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="❌ Annuler"
+                            Width="120"
+                            Height="45"
+                            Margin="0,0,12,0"
+                            Background="White"
+                            Foreground="#e63946"
+                            BorderBrush="#e63946"
+                            BorderThickness="1"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Cursor="Hand"
+                            Click="Annuler_Click">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="8"
+                                                    Padding="15,12">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#e63946"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="👁️ Voir Détails"
+                            Width="130"
+                            Height="45"
+                            Background="White"
+                            Foreground="#374151"
+                            BorderBrush="#e5e7eb"
+                            BorderThickness="1"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Cursor="Hand"
+                            Click="Details_Click">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="8"
+                                                    Padding="15,12">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#f3f4f6"/>
+                                        <Setter Property="BorderBrush" Value="#d1d5db"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </StackPanel>
+
+                <!-- Filtres -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="🔍 Recherche :"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0"
+                               FontWeight="SemiBold"
+                               Foreground="#374151"
+                               FontSize="13"/>
+                    <TextBox x:Name="TxtRecherche"
+                             Width="220"
+                             Height="42"
+                             Grid.Column="1"
+                             Margin="0,0,20,0"
+                             BorderBrush="#e5e7eb"
+                             BorderThickness="1"
+                             Background="#f9fafb"
+                             Padding="12,10"
+                             FontSize="14"/>
+
+                    <TextBlock Text="📊 Statut :"
+                               VerticalAlignment="Center"
+                               Grid.Column="2"
+                               Margin="0,0,10,0"
+                               FontWeight="SemiBold"
+                               Foreground="#374151"
+                               FontSize="13"/>
+                    <ComboBox x:Name="CmbStatut"
+                              Width="160"
+                              Height="42"
+                              Grid.Column="3"
+                              Margin="0,0,20,0"
+                              BorderBrush="#e5e7eb"
+                              BorderThickness="1"
+                              Background="White"
+                              Padding="12,10"
+                              FontSize="14">
+                        <ComboBoxItem Content="Tous" Tag=""/>
+                        <ComboBoxItem Content="En attente paiement" Tag="EnAttentePaiement"/>
+                        <ComboBoxItem Content="Confirmée" Tag="Confirmee"/>
+                        <ComboBoxItem Content="Terminée" Tag="Terminee"/>
+                        <ComboBoxItem Content="Annulée" Tag="Annulee"/>
+                    </ComboBox>
+
+                    <TextBlock Text="📅 Date Arrivée :"
+                               VerticalAlignment="Center"
+                               Grid.Column="4"
+                               Margin="0,0,10,0"
+                               FontWeight="SemiBold"
+                               Foreground="#374151"
+                               FontSize="13"/>
+                    <DatePicker x:Name="DtpDateArrivee"
+                                Width="140"
+                                Height="42"
+                                Grid.Column="5"
+                                Margin="0,0,15,0"
+                                BorderBrush="#e5e7eb"
+                                BorderThickness="1"
+                                Background="White"
+                                Padding="12,10"/>
+
+                    <Button Content="Filtrer"
+                            Width="110"
+                            Height="42"
+                            Grid.Column="5"
+                            Background="#b89363"
+                            Foreground="White"
+                            BorderBrush="#b89363"
+                            BorderThickness="0"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Cursor="Hand"
+                            Click="Filtrer_Click">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="8"
+                                                    Padding="15,12">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#947346"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- DataGrid des réservations -->
+        <Border Grid.Row="2"
+                Background="White"
+                CornerRadius="12"
+                Padding="20"
+                Effect="{StaticResource CardShadow}">
+            <DataGrid x:Name="GridReservations"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      Background="Transparent"
+                      BorderThickness="0"
+                      GridLinesVisibility="Horizontal"
+                      HorizontalGridLinesBrush="#f3f4f6"
+                      HeadersVisibility="Column"
+                      AlternatingRowBackground="#f9fafb">
+                <DataGrid.ColumnHeaderStyle>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="Foreground" Value="#374151"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Setter Property="FontSize" Value="13"/>
+                        <Setter Property="Padding" Value="12,10"/>
+                        <Setter Property="BorderBrush" Value="Transparent"/>
+                        <Setter Property="BorderThickness" Value="0"/>
+                    </Style>
+                </DataGrid.ColumnHeaderStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="N° Réservation" Binding="{Binding IdReservation}" Width="120"/>
+                    <DataGridTextColumn Header="Client" Binding="{Binding IdClient}" Width="120"/>
+                    <DataGridTextColumn Header="Chambre" Binding="{Binding IdChambre}" Width="100"/>
+                    <DataGridTextColumn Header="Arrivée" Binding="{Binding DateArrivee, StringFormat={}{0:dd/MM/yyyy}}" Width="110"/>
+                    <DataGridTextColumn Header="Départ" Binding="{Binding DateDepart, StringFormat={}{0:dd/MM/yyyy}}" Width="110"/>
+                    <DataGridTextColumn Header="Personnes" Binding="{Binding NombrePersonnes}" Width="90"/>
+                    <DataGridTextColumn Header="Montant" Binding="{Binding MontantTotal, StringFormat={}{0:0.00} €}" Width="110"/>
+                    <DataGridTextColumn Header="Statut" Binding="{Binding Statut}" Width="110"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+
+</Window>

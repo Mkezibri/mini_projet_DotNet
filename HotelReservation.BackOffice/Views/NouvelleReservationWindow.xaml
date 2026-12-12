@@ -1,0 +1,100 @@
+<Window x:Class="HotelReservation.BackOffice.Views.NouvelleReservationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Nouvelle Réservation"
+        Height="640"
+        Width="520"
+        WindowStartupLocation="CenterOwner"
+        Background="#f5f2ed"
+        FontFamily="Segoe UI"
+        ResizeMode="NoResize">
+
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,25">
+            <TextBlock Text="Nouvelle réservation"
+                       FontSize="24"
+                       FontWeight="SemiBold"
+                       Foreground="#292521"/>
+            <TextBlock Text="Créez une réservation pour un client"
+                       FontSize="13"
+                       Foreground="#77716a"
+                       Margin="0,5,0,0"/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}">
+            <StackPanel>
+                <TextBlock Text="Client"
+                           FontSize="12" FontWeight="SemiBold" Foreground="#77716a" Margin="0,0,0,8"/>
+                <ComboBox x:Name="CmbClient"
+                          Height="42"
+                          Margin="0,0,0,18"
+                          Style="{StaticResource ModernTextBox}"
+                          DisplayMemberPath="Display"
+                          SelectedValuePath="IdClient"/>
+
+                <TextBlock Text="Chambre"
+                           FontSize="12" FontWeight="SemiBold" Foreground="#77716a" Margin="0,0,0,8"/>
+                <ComboBox x:Name="CmbChambre"
+                          Height="42"
+                          Margin="0,0,0,18"
+                          Style="{StaticResource ModernTextBox}"
+                          DisplayMemberPath="Display"
+                          SelectedValuePath="IdChambre"/>
+
+                <Grid Margin="0,0,0,18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                        <TextBlock Text="Arrivée" FontSize="12" FontWeight="SemiBold" Foreground="#77716a" Margin="0,0,0,8"/>
+                        <DatePicker x:Name="DtpArrivee" Height="42"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Départ" FontSize="12" FontWeight="SemiBold" Foreground="#77716a" Margin="0,0,0,8"/>
+                        <DatePicker x:Name="DtpDepart" Height="42"/>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="Nombre de personnes"
+                           FontSize="12" FontWeight="SemiBold" Foreground="#77716a" Margin="0,0,0,8"/>
+                <TextBox x:Name="TxtPersonnes"
+                         Height="42"
+                         Margin="0,0,0,18"
+                         Style="{StaticResource ModernTextBox}"
+                         Padding="10,8"
+                         Text="2"/>
+
+                <TextBlock x:Name="TxtApercu"
+                           FontSize="13"
+                           Foreground="#77716a"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,10"/>
+
+                <TextBlock x:Name="TxtMessage"
+                           Foreground="#b56a5a"
+                           FontSize="13"
+                           TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="Annuler"
+                    Width="110" Height="42"
+                    Margin="0,0,10,0"
+                    Style="{StaticResource ButtonOutlineDark}"
+                    Click="Annuler_Click"/>
+            <Button Content="Créer la réservation"
+                    Width="180" Height="42"
+                    Style="{StaticResource ButtonGold}"
+                    Click="Creer_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

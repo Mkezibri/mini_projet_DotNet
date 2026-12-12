@@ -54,7 +54,6 @@ public sealed class ClientRoomService
                    CASE WHEN EXISTS (SELECT 1 FROM dbo.Reservation R WHERE R.IdChambre=C.IdChambre AND R.Statut IN ('EnAttentePaiement','Confirmee') AND R.DateArrivee<=CONVERT(date,GETDATE()) AND R.DateDepart>CONVERT(date,GETDATE())) THEN N'Occupee' ELSE N'Disponible' END,
                    T.Nom,COALESCE(C.Description,T.Description),C.Capacite,P.PrixParNuit,C.Equipements
             FROM dbo.Chambre C INNER JOIN dbo.TypeChambre T ON T.IdType=C.IdType
-            WHERE C.Statut='Disponible' AND NOT EXISTS (SELECT 1 FROM dbo.Reservation R WHERE R.IdChambre=C.IdChambre AND R.Statut <> 'Annulee' AND R.DateArrivee < @Departure AND R.DateDepart > @Arrival)
             CROSS APPLY (SELECT TOP 1 TR.PrixParNuit FROM dbo.Tarif TR WHERE TR.IdChambre=C.IdChambre AND TR.DateDebut<=@Arrival AND TR.DateFin>=@Departure ORDER BY TR.DateDebut DESC) P
             WHERE C.Statut<>'Maintenance' AND (@People IS NULL OR C.Capacite>=@People)
               AND NOT EXISTS (SELECT 1 FROM dbo.Reservation R WHERE R.IdChambre=C.IdChambre AND R.Statut IN ('EnAttentePaiement','Confirmee') AND R.DateArrivee < @Departure AND R.DateDepart > @Arrival)

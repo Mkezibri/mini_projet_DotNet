@@ -15,5 +15,9 @@ namespace HotelReservation.Core.Models
 
         public StatutPaiement Statut { get; set; }
             = StatutPaiement.EnAttente;
+
+    // Propriétés pour l'affichage (non stockées en base)
+    public string NumeroChambre { get; set; } = "";
+    public string TypeChambre { get; set; } = "";
     }
 }

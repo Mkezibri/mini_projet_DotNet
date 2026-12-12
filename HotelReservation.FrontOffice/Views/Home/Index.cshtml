@@ -4,10 +4,10 @@
 }
 
 <section class="home-hero" aria-labelledby="hero-title">
-    <img class="home-hero-image" src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=2200&q=90" alt="Suite élégante de l’hôtel Larita" />
+    <img class="home-hero-image" src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=2200&q=90" alt="Suite élégante de l'hôtel Larita" />
     <div class="home-hero-shade"></div>
     <div class="home-hero-content">
-        <p class="eyebrow eyebrow-light">SÉJOURS D’EXCEPTION · AU CŒUR DE LA VILLE</p>
+        <p class="eyebrow eyebrow-light">SÉJOURS D'EXCEPTION · AU CŒUR DE LA VILLE</p>
         <h1 id="hero-title">Une chambre à votre image.<br />Un séjour inoubliable.</h1>
         <p>Découvrez notre collection de chambres et suites, pensées pour votre confort.</p>
         <a class="btn btn-gold" href="#rooms">Explorer les chambres</a>
@@ -19,7 +19,8 @@
     <div class="section-heading">
         <p class="eyebrow">ÉLÉGANCE & CONFORT</p>
         <h2 id="rooms-title">Chambres & suites</h2>
-        <p>Choisissez l’espace qui accompagnera votre prochain séjour.</p>
+        <p>Choisissez l'espace qui accompagnera votre prochain séjour.</p>
+        <a class="btn btn-outline-dark" asp-controller="Rooms" asp-action="Search">Rechercher par dates</a>
     </div>
 
     @if (Model.Count == 0)

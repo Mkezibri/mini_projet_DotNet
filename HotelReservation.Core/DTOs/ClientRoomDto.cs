@@ -13,4 +13,5 @@ public sealed class ClientRoomDto
     public string PhotoUrl { get; init; } = "";
     public string Equipements { get; init; } = "";
     public bool EnMaintenance { get; init; }
+    public string Disponibilite { get; set; } = "";
 }

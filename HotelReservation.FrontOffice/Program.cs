@@ -27,6 +27,7 @@ builder.Services.AddScoped<ClientReservationService>();
 builder.Services.AddScoped<ClientPaymentService>();
 builder.Services.AddScoped<RoomManagementService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<AlertService>();
 builder.Services.AddSingleton<IEmailQueue, EmailQueue>();
 builder.Services.AddSingleton<IEmailService, EmailService>();

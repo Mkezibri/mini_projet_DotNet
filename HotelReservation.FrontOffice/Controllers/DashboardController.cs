@@ -8,13 +8,18 @@ using Microsoft.AspNetCore.Mvc;
 namespace HotelReservation.FrontOffice.Controllers;
 
 [Authorize(Roles = "Client")]
-public sealed class DashboardController(ClientAccountService accounts, ClientReservationService reservations) : Controller
+public sealed class DashboardController(ClientAccountService accounts, ClientReservationService reservations, NotificationService notifications) : Controller
 {
     [HttpGet("/Dashboard")]
     public async Task<IActionResult> Index()
     {
         ViewData["FreeCancellationHours"] = ReservationPolicy.FreeCancellationHours;
-        return View(await reservations.GetByClientAsync(await CurrentClientAsync()));
+        Client client = await CurrentClientAsync();
+        var clientNotifications = (await notifications.ListerAsync())
+            .Where(n => n.Destinataire.Equals(client.Email, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        ViewBag.Notifications = clientNotifications;
+        return View(await reservations.GetByClientAsync(client));
     }
 
     [HttpGet("/Profile")]

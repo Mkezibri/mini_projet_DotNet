@@ -63,7 +63,7 @@ public sealed class BookingController(ClientAccountService accounts, ClientRoomS
             try
             {
                 Reservation reservation = await reservations.CreateAsync(await CurrentClientAsync(), model.IdChambre, model.Arrival, model.Departure, model.People);
-                return RedirectToAction("Pay", "Payment", new { idReservation = reservation.IdReservation });
+                return RedirectToAction("Confirmation", "Booking", new { idReservation = reservation.IdReservation });
             }
             catch (ArgumentException ex)
             {
@@ -92,13 +92,38 @@ public sealed class BookingController(ClientAccountService accounts, ClientRoomS
         return View(model);
     }
 
-    [HttpGet("/Booking/Edit/{id:int}")]
-    public async Task<IActionResult> Edit(int id)
+    [HttpGet("/Booking/Details/{id:int}")]
+    public async Task<IActionResult> Details(int id)
     {
-        Reservation? reservation = (await reservations.GetByClientAsync(await CurrentClientAsync())).FirstOrDefault(r => r.IdReservation == id);
-        if (reservation is null) return NotFound();
-        return View(new EditBookingViewModel { IdReservation = reservation.IdReservation, Arrival = reservation.DateArrivee, Departure = reservation.DateDepart });
+        Reservation? reservation = (await reservations.GetByClientAsync(await CurrentClientAsync()))
+            .FirstOrDefault(item => item.IdReservation == id);
+        if (reservation is null)
+            return NotFound();
+
+        int nights = (reservation.DateDepart.Date - reservation.DateArrivee.Date).Days;
+        decimal paidAmount = 0;
+        decimal remainingAmount = reservation.MontantTotal - paidAmount;
+
+        return View(new ReservationDetailsViewModel
+        {
+            IdReservation = reservation.IdReservation,
+            Reference = $"#{reservation.IdReservation}",
+            Chambre = $"Chambre {reservation.NumeroChambre}",
+            TypeChambre = reservation.TypeChambre,
+            DateArrivee = reservation.DateArrivee,
+            DateDepart = reservation.DateDepart,
+            NombrePersonnes = reservation.NombrePersonnes,
+            PrixTotal = reservation.MontantTotal,
+            MontantPaye = paidAmount,
+            ResteAPayer = remainingAmount,
+            Statut = reservation.Statut.ToString(),
+            DateReservation = reservation.DateReservation,
+            PrixParNuit = reservation.PrixParNuit,
+            NombreNuits = nights
+        });
     }
+
+    [HttpGet("/Booking/Edit/{id:int}")]
     public async Task<IActionResult> Edit(int id)
     {
         Reservation? reservation = (await reservations.GetByClientAsync(await CurrentClientAsync()))
@@ -146,6 +171,23 @@ public sealed class BookingController(ClientAccountService accounts, ClientRoomS
         model.RoomSummary = $"{reservation.TypeChambre} · chambre {reservation.NumeroChambre}";
         model.PrixParNuit = reservation.PrixParNuit;
         return View(model);
+    }
+
+    [HttpGet("/Booking/Confirmation/{idReservation:int}")]
+    public async Task<IActionResult> Confirmation(int idReservation)
+    {
+        Reservation reservation = (await reservations.GetByClientAsync(await CurrentClientAsync())).FirstOrDefault(r => r.IdReservation == idReservation) ?? throw new InvalidOperationException("Réservation introuvable.");
+        return View(new ConfirmationViewModel
+        {
+            IdReservation = reservation.IdReservation,
+            Reference = $"#{reservation.IdReservation}",
+            Chambre = $"Chambre {reservation.NumeroChambre}",
+            TypeChambre = reservation.TypeChambre,
+            DateArrivee = reservation.DateArrivee,
+            DateDepart = reservation.DateDepart,
+            PrixTotal = reservation.MontantTotal,
+            Statut = reservation.Statut.ToString()
+        });
     }
 
     [HttpPost("/Booking/Cancel/{id:int}"), ValidateAntiForgeryToken]

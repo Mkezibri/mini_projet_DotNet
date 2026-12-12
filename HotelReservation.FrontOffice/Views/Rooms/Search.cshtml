@@ -1,0 +1,83 @@
+@model SearchRoomsViewModel
+@{
+    ViewData["Title"] = "Recherche de chambres";
+}
+
+<div class="search-page">
+    <div class="search-page-header">
+        <p class="eyebrow">TROUVEZ VOTRE SÉJOUR PARFAIT</p>
+        <h1>Recherche de chambres</h1>
+        <p>Indiquez vos préférences pour découvrir les chambres disponibles.</p>
+    </div>
+
+    <section class="search-form-section">
+        <form asp-controller="Rooms" asp-action="Search" method="post" class="search-form">
+            <div class="form-row">
+                <label asp-for="Arrival">Date d'arrivée<input asp-for="Arrival" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" /></label>
+                <label asp-for="Departure">Date de départ<input asp-for="Departure" class="form-control" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" /></label>
+            </div>
+            <div class="form-row">
+                <label asp-for="Adults">Adultes<input asp-for="Adults" class="form-control" min="1" max="20" /></label>
+                <label asp-for="Children">Enfants<input asp-for="Children" class="form-control" min="0" max="20" /></label>
+            </div>
+            <div class="form-row">
+                <label asp-for="TypeChambre">Type de chambre<select asp-for="TypeChambre" class="form-control">
+                    <option value="">Tous les types</option>
+                    <option value="Standard">Standard</option>
+                    <option value="Deluxe">Deluxe</option>
+                    <option value="Suite">Suite</option>
+                    <option value="Familiale">Familiale</option>
+                </select></label>
+                <label asp-for="MaxBudget">Budget maximum (€/nuit)<input asp-for="MaxBudget" class="form-control" type="number" min="0" step="1" placeholder="Sans limite" /></label>
+            </div>
+            <button class="btn btn-gold" type="submit">Rechercher</button>
+        </form>
+    </section>
+
+    @if (Model.Searched)
+    {
+        <section class="search-results" aria-labelledby="results-title">
+            <div class="section-heading">
+                <p class="eyebrow">RÉSULTATS</p>
+                <h2 id="results-title">@Model.AvailableRooms.Count chambre@(Model.AvailableRooms.Count > 1 ? "s" : "") disponible@(Model.AvailableRooms.Count > 1 ? "s" : "")</h2>
+                <p>Pour votre séjour du @Model.Arrival.ToString("dd MMM yyyy") au @Model.Departure.ToString("dd MMM yyyy")</p>
+            </div>
+
+            @if (Model.AvailableRooms.Count == 0)
+            {
+                <div class="empty-state">
+                    <h3>Aucune chambre disponible</h3>
+                    <p>Essayez de modifier vos dates ou vos critères de recherche.</p>
+                    <a class="btn btn-outline-dark" asp-controller="Home" asp-action="Index">Voir toutes les chambres</a>
+                </div>
+            }
+            else
+            {
+                <div class="room-grid">
+                    @foreach (var room in Model.AvailableRooms)
+                    {
+                        <article class="room-card">
+                            <a class="room-card-image" asp-controller="Rooms" asp-action="Details" asp-route-id="@room.IdChambre" asp-route-arrival="@Model.Arrival.ToString("yyyy-MM-dd")" asp-route-departure="@Model.Departure.ToString("yyyy-MM-dd")" asp-route-people="@(Model.Adults + Model.Children)" aria-label="Découvrir @room.Type, chambre @room.Numero">
+                                <img src="@room.PhotoUrl" alt="@room.Type" loading="lazy" />
+                                <span class="room-card-number">CHAMBRE @room.Numero</span>
+                            </a>
+                            <div class="room-card-content">
+                                <div class="room-card-meta">
+                                    <span>@room.Capacite PERSONNE@(room.Capacite > 1 ? "S" : "")</span>
+                                    <span>·</span>
+                                    <span>ÉTAGE @room.Etage</span>
+                                </div>
+                                <h3>@room.Type</h3>
+                                <p>@room.Description</p>
+                                <div class="room-card-bottom">
+                                    <p class="room-price"><span>À partir de</span><strong>@room.PrixParNuit.ToString("0") €</strong><span> / nuit</span></p>
+                                    <a class="room-link" asp-controller="Rooms" asp-action="Details" asp-route-id="@room.IdChambre" asp-route-arrival="@Model.Arrival.ToString("yyyy-MM-dd")" asp-route-departure="@Model.Departure.ToString("yyyy-MM-dd")" asp-route-people="@(Model.Adults + Model.Children)">Découvrir <span aria-hidden="true">→</span></a>
+                                </div>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </section>
+    }
+</div>

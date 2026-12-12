@@ -1,0 +1,56 @@
+@model ConfirmationViewModel
+@{
+    ViewData["Title"] = "Confirmation de réservation";
+}
+
+<div class="confirmation-page">
+    <div class="confirmation-header">
+        <div class="confirmation-icon">✓</div>
+        <p class="eyebrow">RÉSERVATION ENREGISTRÉE</p>
+        <h1>Merci pour votre réservation</h1>
+        <p>Votre demande de réservation a été prise en compte avec succès.</p>
+    </div>
+
+    <section class="confirmation-details" aria-labelledby="details-title">
+        <h2 id="details-title">Détails de votre réservation</h2>
+        <div class="confirmation-card">
+            <div class="confirmation-row">
+                <span>Référence</span>
+                <strong>@Model.Reference</strong>
+            </div>
+            <div class="confirmation-row">
+                <span>Chambre</span>
+                <strong>@Model.Chambre</strong>
+            </div>
+            <div class="confirmation-row">
+                <span>Type</span>
+                <strong>@Model.TypeChambre</strong>
+            </div>
+            <div class="confirmation-row">
+                <span>Date d'arrivée</span>
+                <strong>@Model.DateArrivee.ToString("dd MMM yyyy")</strong>
+            </div>
+            <div class="confirmation-row">
+                <span>Date de départ</span>
+                <strong>@Model.DateDepart.ToString("dd MMM yyyy")</strong>
+            </div>
+            <div class="confirmation-row">
+                <span>Prix total</span>
+                <strong>@Model.PrixTotal.ToString("0.00") €</strong>
+            </div>
+            <div class="confirmation-row">
+                <span>Statut</span>
+                <strong>@Model.Statut</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="confirmation-actions">
+        <p class="confirmation-note">Vous recevrez un email de confirmation avec tous les détails de votre réservation.</p>
+        <div class="action-buttons">
+            <a class="btn btn-gold" asp-controller="Payment" asp-action="Pay" asp-route-idReservation="@Model.IdReservation">Effectuer le paiement</a>
+            <a class="btn btn-outline-dark" asp-controller="Dashboard" asp-action="Index">Consulter mes réservations</a>
+            <a class="btn btn-outline-dark" asp-controller="Home" asp-action="Index">Retour à l'accueil</a>
+        </div>
+    </section>
+</div>

@@ -1,9 +1,11 @@
 @model IReadOnlyList<Reservation>
+@using HotelReservation.Core.Models
 @{
     ViewData["Title"] = "Mon espace";
     int freeCancellationHours = (int)ViewData["FreeCancellationHours"]!;
     int activeCount = Model.Count(reservation => reservation.Statut is not HotelReservation.Core.Enums.StatutReservation.Annulee and not HotelReservation.Core.Enums.StatutReservation.Terminee);
     decimal activeTotal = Model.Where(reservation => reservation.Statut is not HotelReservation.Core.Enums.StatutReservation.Annulee and not HotelReservation.Core.Enums.StatutReservation.Terminee).Sum(reservation => reservation.MontantTotal);
+    var notifications = ViewBag.Notifications as IReadOnlyList<Notification> ?? [];
 }
 
 <div class="dashboard-heading">
@@ -13,6 +15,29 @@
     </div>
     <a class="btn-outline-gold" asp-controller="Dashboard" asp-action="Profile">Mon profil</a>
 </div>
+
+@if (notifications.Count > 0)
+{
+    <div class="notification-banner">
+        <div class="notification-header">
+            <span class="notification-icon">🔔</span>
+            <h3>Notifications</h3>
+        </div>
+        <div class="notification-list">
+            @foreach (var notification in notifications.OrderByDescending(n => n.DateEnvoi))
+            {
+                <div class="notification-item">
+                    <div class="notification-content">
+                        <strong>@notification.Sujet</strong>
+                        <p>@notification.Contenu</p>
+                        <small class="notification-date">@notification.DateEnvoi?.ToString("dd/MM/yyyy HH:mm")</small>
+                    </div>
+                    <span class="notification-status status-pill">@notification.Statut</span>
+                </div>
+            }
+        </div>
+    </div>
+}
 
 <div class="dashboard-stats">
     <div class="stat-card"><span>Réservations</span><strong>@activeCount</strong></div>
@@ -24,13 +49,13 @@
     <div><p class="eyebrow">VOTRE HISTORIQUE</p><h2>Réservations & détails</h2></div>
     <a class="room-link" asp-controller="Home" asp-action="Index" asp-fragment="rooms">Découvrir les chambres →</a>
 </div>
-<p class="policy-note mb-4">Modification et annulation sans frais plus de @freeCancellationHours heures avant l’arrivée. À @freeCancellationHours heures ou moins, l’annulation reste possible avec une pénalité égale au prix de la première nuit; la modification n’est plus possible.</p>
+<p class="policy-note mb-4">Modification et annulation sans frais plus de @freeCancellationHours heures avant l'arrivée. À @freeCancellationHours heures ou moins, l'annulation reste possible avec une pénalité égale au prix de la première nuit; la modification n'est plus possible.</p>
 
 @if (Model.Count == 0)
 {
     <div class="empty-reservations">
         <h3>Votre prochain séjour vous attend.</h3>
-        <p>Parcourez notre collection de chambres et suites pour trouver l’espace qui vous ressemble.</p>
+        <p>Parcourez notre collection de chambres et suites pour trouver l'espace qui vous ressemble.</p>
         <a class="btn btn-gold" asp-controller="Home" asp-action="Index" asp-fragment="rooms">Voir les chambres</a>
     </div>
 }
@@ -67,19 +92,20 @@ else
                     <div><span>Réservée le</span><strong>@reservation.DateReservation.ToString("dd MMM yyyy")</strong></div>
                     @if (reservation.MontantPenalite > 0)
                     {
-                        <div><span>Pénalité d’annulation</span><strong>@reservation.MontantPenalite.ToString("0.00") €</strong></div>
+                        <div><span>Pénalité d'annulation</span><strong>@reservation.MontantPenalite.ToString("0.00") €</strong></div>
                     }
                 </div>
                 @if (canModify || canCancel)
                 {
                     <div class="reservation-actions">
+                        <a class="btn btn-outline-dark" asp-controller="Booking" asp-action="Details" asp-route-id="@reservation.IdReservation">Voir les détails</a>
                         @if (canModify)
                         {
                             <a class="btn btn-outline-dark" asp-controller="Booking" asp-action="Edit" asp-route-id="@reservation.IdReservation">Modifier dates & voyageurs</a>
                         }
                         @if (canCancel)
                         {
-                            <form asp-controller="Booking" asp-action="Cancel" asp-route-id="@reservation.IdReservation" method="post" onsubmit="return confirm('Confirmer l’annulation de cette réservation ?')">
+                            <form asp-controller="Booking" asp-action="Cancel" asp-route-id="@reservation.IdReservation" method="post" onsubmit="return confirm('Confirmer l'annulation de cette réservation ?')">
                                 <button class="btn btn-outline-danger">@(canModify ? "Annuler la réservation" : $"Annuler avec pénalité · {reservation.PrixParNuit:0.00} €")</button>
                             </form>
                         }

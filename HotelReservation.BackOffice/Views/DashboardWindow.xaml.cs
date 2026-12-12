@@ -167,5 +167,40 @@ namespace HotelReservation.BackOffice.Views
 
             new TypesChambresWindow { Owner = this }.ShowDialog();
         }
+
+        private void Disponibilites_Click(object sender, RoutedEventArgs e)
+        {
+            new DisponibilitesWindow { Owner = this }.ShowDialog();
+        }
+
+        private void Paiements_Click(object sender, RoutedEventArgs e)
+        {
+            new PaiementsWindow { Owner = this }.ShowDialog();
+        }
+
+        private void ImportExport_Click(object sender, RoutedEventArgs e)
+        {
+            new ImportExportWindow { Owner = this }.ShowDialog();
+        }
+
+        private void QRCode_Click(object sender, RoutedEventArgs e)
+        {
+            new QRCodeWindow { Owner = this }.ShowDialog();
+        }
+
+        private void PDF_Click(object sender, RoutedEventArgs e)
+        {
+            new PDFVoucherWindow { Owner = this }.ShowDialog();
+        }
+
+        private void Email_Click(object sender, RoutedEventArgs e)
+        {
+            new EmailManagementWindow { Owner = this }.ShowDialog();
+        }
+
+        private void Parametres_Click(object sender, RoutedEventArgs e)
+        {
+            new SettingsWindow { Owner = this }.ShowDialog();
+        }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using HotelReservation.Core.Enums;
 using HotelReservation.Data.Services;
@@ -24,7 +25,7 @@ namespace HotelReservation.BackOffice.Views
             object sender, RoutedEventArgs e)
         {
             string email = TxtEmail.Text.Trim();
-            string motDePasse = TxtMotDePasse.Password;
+            string motDePasse = GetMotDePasse();
 
             TxtMessage.Text = "";
 
@@ -109,16 +110,41 @@ namespace HotelReservation.BackOffice.Views
             {
                 BtnConnexion.IsEnabled = true;
                 TxtMotDePasse.Clear();
+                TxtMotDePasseVisible.Clear();
             }
         }
 
-        private void Inscription_Click(object sender, RoutedEventArgs e)
+        private string GetMotDePasse()
         {
-            InscriptionWindow inscription = new()
+            return TxtMotDePasse.Visibility == Visibility.Visible
+                ? TxtMotDePasse.Password
+                : TxtMotDePasseVisible.Text;
+        }
+
+        private void TogglePassword_Click(object sender, RoutedEventArgs e)
+        {
+            if (TxtMotDePasse.Visibility == Visibility.Visible)
             {
-                Owner = this
-            };
-            inscription.ShowDialog();
+                TxtMotDePasseVisible.Text = TxtMotDePasse.Password;
+                TxtMotDePasse.Visibility = Visibility.Collapsed;
+                TxtMotDePasseVisible.Visibility = Visibility.Visible;
+                TxtMotDePasseVisible.Focus();
+                EyeSlash.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                TxtMotDePasse.Password = TxtMotDePasseVisible.Text;
+                TxtMotDePasseVisible.Visibility = Visibility.Collapsed;
+                TxtMotDePasse.Visibility = Visibility.Visible;
+                TxtMotDePasse.Focus();
+                EyeSlash.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void TxtMotDePasseVisible_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (TxtMotDePasseVisible.Visibility == Visibility.Visible)
+                TxtMotDePasse.Password = TxtMotDePasseVisible.Text;
         }
     }
 }

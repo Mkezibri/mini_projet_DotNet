@@ -6,23 +6,35 @@
         <div>
             <p class="eyebrow">LARITA · ADMINISTRATION</p>
             <h1>Tableau de bord</h1>
-            <p class="muted-copy">Vue d’ensemble de l’activité et de l’occupation de l’hôtel.</p>
+            <p class="muted-copy">Vue d'ensemble de l'activité et de l'occupation de l'hôtel.</p>
         </div>
-        <a class="btn-outline-gold" asp-action="Rooms">Gérer les chambres</a>
+        <div class="action-buttons">
+            <a class="btn-outline-gold" asp-action="Rooms">Gérer les chambres</a>
+            <a class="btn-gold" asp-controller="Desktop" asp-action="Launch">Ouvrir Back-Office Desktop</a>
+        </div>
     </div>
+
+    @if (TempData["DesktopMessage"] is string desktopMessage)
+    {
+        <div class="alert alert-info page-alert">@desktopMessage</div>
+    }
+    @if (TempData["DesktopError"] is string desktopError)
+    {
+        <div class="alert alert-danger page-alert">@desktopError</div>
+    }
 
     <div class="admin-visuals" id="admin-statistics"
          data-stats-url="@Url.Action("Statistics", "Admin")"
          data-refresh-seconds="60">
         <section class="admin-visual-card occupancy-card" aria-labelledby="occupancy-title">
             <div class="visual-card-heading">
-                <div><p class="eyebrow">AUJOURD’HUI</p><h2 id="occupancy-title">Occupation des chambres</h2></div>
+                <div><p class="eyebrow">AUJOURD'HUI</p><h2 id="occupancy-title">Occupation des chambres</h2></div>
                 <span class="visual-total"><strong id="rooms-total">@Model.Statistiques.NombreChambres</strong> chambres</span>
             </div>
             <div class="occupancy-visual">
                 <div class="occupancy-ring" id="occupancy-ring"
                      role="img"
-                     aria-label="Taux d’occupation : @Model.Statistiques.TauxOccupation.ToString("0") pour cent"
+                     aria-label="Taux d'occupation : @Model.Statistiques.TauxOccupation.ToString("0") pour cent"
                      style="--progress: @Model.Statistiques.TauxOccupation.ToString("0.##", CultureInfo.InvariantCulture)%">
                     <div class="occupancy-ring-center">
                         <strong id="occupancy-rate">@Model.Statistiques.TauxOccupation.ToString("0")%</strong>
@@ -69,13 +81,13 @@
         <article class="stat-card"><span>Chambres au total</span><strong id="secondary-rooms-total">@Model.Statistiques.NombreChambres</strong></article>
         <article class="stat-card"><span>Arrivées du jour</span><strong id="arrivals-today">@Model.Statistiques.NombreArriveesDuJour</strong></article>
         <article class="stat-card"><span>Départs du jour</span><strong id="departures-today">@Model.Statistiques.NombreDepartsDuJour</strong></article>
-        <article class="stat-card"><span>Réservations aujourd’hui</span><strong id="reservations-today">@Model.Statistiques.NombreReservationsDuJour</strong></article>
+        <article class="stat-card"><span>Réservations aujourd'hui</span><strong id="reservations-today">@Model.Statistiques.NombreReservationsDuJour</strong></article>
     </div>
 
     <section class="admin-panel">
         <div class="reservation-heading">
             <div><p class="eyebrow">À SUIVRE</p><h2>Alertes importantes</h2></div>
-            <span class="muted-copy"><strong id="arrivals-summary">@Model.Statistiques.NombreArriveesDuJour</strong> arrivée(s) · <strong id="departures-summary">@Model.Statistiques.NombreDepartsDuJour</strong> départ(s) aujourd’hui</span>
+            <span class="muted-copy"><strong id="arrivals-summary">@Model.Statistiques.NombreArriveesDuJour</strong> arrivée(s) · <strong id="departures-summary">@Model.Statistiques.NombreDepartsDuJour</strong> départ(s) aujourd'hui</span>
         </div>
         @if (Model.Alertes.Count == 0)
         {
@@ -123,7 +135,7 @@
                 const paidRatio = bookingRevenue > 0 ? Math.min(100, paidRevenue / bookingRevenue * 100) : 0;
                 const ring = document.getElementById("occupancy-ring");
                 ring.style.setProperty("--progress", `${rate}%`);
-                ring.setAttribute("aria-label", `Taux d’occupation : ${Math.round(rate)} pour cent`);
+                ring.setAttribute("aria-label", `Taux d'occupation : ${Math.round(rate)} pour cent`);
 
                 setText("occupancy-rate", `${Math.round(rate)}%`);
                 setText("rooms-total", stats.nombreChambres);
@@ -145,7 +157,7 @@
                 setText("reservations-today", stats.nombreReservationsDuJour);
                 setText("stats-updated-at", new Date().toLocaleTimeString("fr-FR"));
             } catch (error) {
-                console.error("Impossible d’actualiser les statistiques du tableau de bord.", error);
+                console.error("Impossible d'actualiser les statistiques du tableau de bord.", error);
             }
         };
 

@@ -37,3 +37,45 @@ public sealed class EditBookingViewModel
     public string RoomSummary { get; set; } = "";
     public decimal PrixParNuit { get; set; }
 }
+
+public sealed class SearchRoomsViewModel
+{
+    [DataType(DataType.Date)] public DateTime Arrival { get; set; } = DateTime.Today.AddDays(1);
+    [DataType(DataType.Date)] public DateTime Departure { get; set; } = DateTime.Today.AddDays(2);
+    [Range(1, 20)] public int Adults { get; set; } = 1;
+    [Range(0, 20)] public int Children { get; set; } = 0;
+    public string? TypeChambre { get; set; }
+    public decimal? MaxBudget { get; set; }
+    public IReadOnlyList<ClientRoomDto> AvailableRooms { get; set; } = [];
+    public bool Searched { get; set; }
+}
+
+public sealed class ConfirmationViewModel
+{
+    public int IdReservation { get; set; }
+    public string Reference { get; set; } = "";
+    public string Chambre { get; set; } = "";
+    public string TypeChambre { get; set; } = "";
+    public DateTime DateArrivee { get; set; }
+    public DateTime DateDepart { get; set; }
+    public decimal PrixTotal { get; set; }
+    public string Statut { get; set; } = "";
+}
+
+public sealed class ReservationDetailsViewModel
+{
+    public int IdReservation { get; set; }
+    public string Reference { get; set; } = "";
+    public string Chambre { get; set; } = "";
+    public string TypeChambre { get; set; } = "";
+    public DateTime DateArrivee { get; set; }
+    public DateTime DateDepart { get; set; }
+    public int NombrePersonnes { get; set; }
+    public decimal PrixTotal { get; set; }
+    public decimal MontantPaye { get; set; }
+    public decimal ResteAPayer { get; set; }
+    public string Statut { get; set; } = "";
+    public DateTime DateReservation { get; set; }
+    public decimal PrixParNuit { get; set; }
+    public int NombreNuits { get; set; }
+}

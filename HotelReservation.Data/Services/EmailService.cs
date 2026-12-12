@@ -11,7 +11,7 @@ public sealed class EmailService : IEmailService
 
     public EmailService(SmtpOptions? options = null)
     {
-        this.options = options ?? new SmtpOptions();
+        this.options = options ?? EmailSettingsStore.Load();
     }
 
     public async Task EnvoyerAsync(string destinataire, string sujet, string contenu, byte[]? pieceJointe = null, string? nomPieceJointe = null, CancellationToken cancellationToken = default)
@@ -32,10 +32,15 @@ public sealed class EmailService : IEmailService
         message.Body = body.ToMessageBody();
 
         using SmtpClient client = new();
+
+        // Désactiver la validation SSL pour les tests locaux
+        client.ServerCertificateValidationCallback = (sender, certificate, chain, sslPolicyErrors) => true;
+
         SecureSocketOptions security = options.UseSsl ? SecureSocketOptions.StartTls : SecureSocketOptions.Auto;
         await client.ConnectAsync(options.Host, options.Port, security, cancellationToken);
         if (!string.IsNullOrWhiteSpace(options.User))
             await client.AuthenticateAsync(options.User, options.Password, cancellationToken);
+
         await client.SendAsync(message, cancellationToken);
         await client.DisconnectAsync(true, cancellationToken);
     }

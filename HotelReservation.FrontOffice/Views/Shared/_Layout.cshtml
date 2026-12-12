@@ -19,6 +19,7 @@
             </a>
             <nav class="main-nav" aria-label="Navigation principale">
                 <a asp-controller="Home" asp-action="Index">Accueil</a>
+                <a asp-controller="Rooms" asp-action="Search">Rechercher</a>
                 <a href="/#rooms">Chambres & suites</a>
                 @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Administrateur"))
                 {

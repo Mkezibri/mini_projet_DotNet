@@ -216,6 +216,116 @@ namespace HotelReservation.Data.Services
             return LireReservations(idClient);
         }
 
+        // 5. Récupérer une réservation par son ID
+        public Reservation? GetById(int idReservation)
+        {
+            VerifierPersonnel();
+
+            return LireReservations(null)
+                .FirstOrDefault(r => r.IdReservation == idReservation);
+        }
+
+        // 6. Modifier le statut d'une réservation
+        public void ModifierStatut(
+            int idReservation,
+            StatutReservation statut)
+        {
+            VerifierPersonnel();
+
+            using var connexion =
+                DatabaseConnection.GetConnection();
+
+            connexion.Open();
+
+            using var cmd = new SqlCommand(
+                @"UPDATE dbo.Reservation
+                  SET Statut = @Statut
+                  WHERE IdReservation = @IdReservation",
+                connexion);
+
+            cmd.Parameters.Add("@Statut", SqlDbType.NVarChar, 30)
+                .Value = statut.ToString();
+
+            cmd.Parameters.Add("@IdReservation", SqlDbType.Int)
+                .Value = idReservation;
+
+            int lignes = cmd.ExecuteNonQuery();
+
+            if (lignes == 0)
+            {
+                throw new InvalidOperationException(
+                    "Réservation introuvable.");
+            }
+
+            LogService.Info(
+                $"Réservation {idReservation} : " +
+                $"statut changé en {statut} " +
+                $"par utilisateur ID={idUtilisateur}");
+        }
+
+        // 7. Modifier les dates et le nombre de personnes
+        public void ModifierReservation(
+            int idReservation,
+            DateTime dateArrivee,
+            DateTime dateDepart,
+            int nombrePersonnes)
+        {
+            VerifierPersonnel();
+
+            if (dateDepart.Date <= dateArrivee.Date)
+            {
+                throw new ArgumentException(
+                    "Les dates sont invalides.");
+            }
+
+            if (nombrePersonnes <= 0)
+            {
+                throw new ArgumentException(
+                    "Nombre de personnes invalide.");
+            }
+
+            using var connexion =
+                DatabaseConnection.GetConnection();
+
+            connexion.Open();
+
+            const string sql = @"
+                UPDATE dbo.Reservation
+                SET DateArrivee = @DateArrivee,
+                    DateDepart = @DateDepart,
+                    NombrePersonnes = @NombrePersonnes,
+                    MontantTotal = DATEDIFF(DAY, @DateArrivee, @DateDepart)
+                                   * PrixParNuit
+                WHERE IdReservation = @IdReservation
+                  AND Statut IN ('EnAttentePaiement', 'Confirmee')";
+
+            using var cmd = new SqlCommand(sql, connexion);
+
+            cmd.Parameters.Add("@DateArrivee", SqlDbType.Date)
+                .Value = dateArrivee.Date;
+
+            cmd.Parameters.Add("@DateDepart", SqlDbType.Date)
+                .Value = dateDepart.Date;
+
+            cmd.Parameters.Add("@NombrePersonnes", SqlDbType.Int)
+                .Value = nombrePersonnes;
+
+            cmd.Parameters.Add("@IdReservation", SqlDbType.Int)
+                .Value = idReservation;
+
+            int lignes = cmd.ExecuteNonQuery();
+
+            if (lignes == 0)
+            {
+                throw new InvalidOperationException(
+                    "Réservation introuvable ou non modifiable.");
+            }
+
+            LogService.Info(
+                $"Réservation {idReservation} modifiée " +
+                $"par utilisateur ID={idUtilisateur}");
+        }
+
         // 5. Vérifier les permissions
         private void VerifierPersonnel()
         {
